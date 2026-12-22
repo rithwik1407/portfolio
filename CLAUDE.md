@@ -1,0 +1,28 @@
+# DevVerse
+
+Portfolio of Akula Rithwik with an interactive 3D hero and a multi-agent assistant that answers from verified data.
+Read `PROJECT_STATUS.md` before starting, and update it after every milestone.
+
+## Rules
+- `content/` is the only source of facts. The site and the assistant both read it. `null` means "not supplied yet".
+- Never invent projects, links, employers, dates, metrics or test results. Leave the field `null` instead.
+- Only projects in `content/projects` are published. `content/archive` is kept but never loaded.
+- Contribution and status text must come from the owner or the project's repository.
+- Keys live in `backend/.env` only. Anything named `NEXT_PUBLIC_` is visible to every visitor.
+- Review existing modules before changing them, run the tests, and report real results.
+
+## Layout
+- `content/` data, validated by `backend/app/portfolio/schema.py` and `frontend/src/lib/schema.ts` (keep both in step)
+- `frontend/` Next.js 16 App Router. Read `frontend/AGENTS.md`: this version differs from older ones.
+- `backend/` FastAPI and LangGraph. `app/agents/graph.py` is the workflow, `verifier.py` the fact check.
+
+## Design
+- Background #08090D, surface #11131B, elevated #191C28, violet #8B5CF6, blue #38BDF8, cyan #22D3EE, text #F8FAFC, muted #9299AA.
+- Buttons use #7C4DEF, because white on #8B5CF6 misses the 4.5:1 contrast minimum.
+- Space Grotesk for headings, Inter for text, JetBrains Mono for technical labels.
+- Motion is subtle and always respects `prefers-reduced-motion`. Text is never hidden until JavaScript runs.
+- The 3D scene loads after the page is idle and only on capable devices. `hero-orb.svg` covers everyone else.
+
+## Checks
+- Frontend: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
+- Backend: `ruff check app tests && python -m pytest`. Set `TEST_POSTGRES_URL` to include the pgvector tests.

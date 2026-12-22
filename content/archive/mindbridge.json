@@ -1,0 +1,60 @@
+{
+  "slug": "mindbridge", "order": 2, "name": "MindBridge", "category": "Agentic AI and full stack",
+  "summary": "A support platform that matches young people with mentors, keeps the conversation going with AI when a mentor is away, and flags messages that need a human.",
+  "status": { "label": "Code complete", "detail": "Full-stack application that runs locally. No public deployment is recorded." },
+  "repoUrl": "https://github.com/rithwik1407/mindbridge", "demoUrl": null,
+  "thumbnail": { "src": "/images/project-card-mindbridge.svg", "alt": "Illustration of two shores joined by a bridge of light", "illustrative": true },
+  "screenshots": [],
+  "overview": "MindBridge connects young people with mentors for mental health support. It combines anonymous sign-in, automatic mentor matching, real-time chat, mood tracking and an admin dashboard, with an AI assistant that steps in when no mentor is available.",
+  "problem": "Young people often look for support when no mentor is online, and messages that signal a crisis can be missed in an ordinary chat.",
+  "solution": "A matching engine assigns a mentor by issue, age, language and support style. Chat runs over Socket.IO, an AI assistant restricted to youth support covers the gaps, and every message is checked for crisis keywords that alert administrators and show a helpline.",
+  "contribution": null,
+  "team": "Built for the Youngistaan Foundation, according to the project README.",
+  "technologies": [
+    { "name": "React", "group": "frontend" }, { "name": "TypeScript", "group": "frontend" }, { "name": "Tailwind CSS", "group": "frontend" },
+    { "name": "Node.js", "group": "backend" }, { "name": "Express", "group": "backend" }, { "name": "Socket.IO", "group": "backend" }, { "name": "REST APIs", "group": "backend" },
+    { "name": "PostgreSQL", "group": "database" }, { "name": "Prisma", "group": "database" }, { "name": "Groq API", "group": "ai" }
+  ],
+  "features": [
+    { "title": "Mentor matching", "detail": "Mentors are ranked by shared issues, age, language and support style." },
+    { "title": "Real-time chat", "detail": "Messages are stored and delivered live over Socket.IO." },
+    { "title": "AI cover", "detail": "An assistant limited to wellbeing topics replies when a mentor is unavailable and summarises the case for handover." },
+    { "title": "Crisis flags", "detail": "Flagged messages alert administrators and show a helpline to the young person." },
+    { "title": "Mood tracking", "detail": "Daily mood logs with journal entries and trends over time." }
+  ],
+  "challenges": [
+    { "title": "Keeping the assistant in its lane", "detail": "Requests outside the support domain get a fixed reply instead of reaching the model." },
+    { "title": "Three kinds of user", "detail": "Young people sign in anonymously, mentors with a password, and administrators with an additional key. JSON Web Tokens carry the role." },
+    { "title": "Handover between AI and people", "detail": "Case summaries let a returning mentor pick up a conversation the assistant was covering." }
+  ],
+  "architecture": {
+    "nodes": [
+      { "id": "youth", "label": "Youth dashboard", "kind": "frontend", "tech": "React, TypeScript", "description": "Anonymous sign-in, mood log, resources and chat.", "col": 0, "row": 0 },
+      { "id": "staff", "label": "Mentor and admin portals", "kind": "frontend", "tech": "React, TypeScript", "description": "Mentors see assigned cases and set availability. Administrators manage crisis flags and analytics.", "col": 0, "row": 2 },
+      { "id": "api", "label": "Express API", "kind": "backend", "tech": "Node.js, Express, JWT", "description": "Authentication and the youth, mentor, admin, chat and mood routes.", "col": 1, "row": 1 },
+      { "id": "socket", "label": "Real-time chat", "kind": "backend", "tech": "Socket.IO", "description": "Delivers messages live to everyone in a chat room.", "col": 2, "row": 0 },
+      { "id": "match", "label": "Matching engine", "kind": "backend", "tech": "Node.js", "description": "Ranks available mentors for a young person.", "col": 2, "row": 1 },
+      { "id": "crisis", "label": "Crisis detection", "kind": "backend", "tech": "Node.js", "description": "Checks each message against crisis keywords and creates a flag with a severity.", "col": 2, "row": 2 },
+      { "id": "ai", "label": "AI assistant", "kind": "ai", "tech": "Groq, Llama 3.1", "description": "Replies within the support domain when no mentor is available, and writes case summaries.", "col": 3, "row": 0 },
+      { "id": "db", "label": "PostgreSQL", "kind": "database", "tech": "Prisma", "description": "Users, profiles, assignments, chats, mood logs, crisis flags and case history.", "col": 3, "row": 2 }
+    ],
+    "edges": [
+      { "id": "e1", "from": "youth", "to": "api", "label": "REST" }, { "id": "e2", "from": "staff", "to": "api", "label": "REST" },
+      { "id": "e3", "from": "api", "to": "match", "label": "request mentor" }, { "id": "e4", "from": "match", "to": "db", "label": "assignment" },
+      { "id": "e5", "from": "api", "to": "crisis", "label": "each message" }, { "id": "e6", "from": "crisis", "to": "db", "label": "flag" },
+      { "id": "e7", "from": "api", "to": "ai", "label": "mentor away" }, { "id": "e8", "from": "socket", "to": "db", "label": "messages" },
+      { "id": "e9", "from": "youth", "to": "socket", "label": "live chat" }
+    ],
+    "flows": [
+      { "name": "Finding a mentor", "steps": [
+        { "title": "Sign in anonymously", "detail": "A young person chooses issues, language and support style.", "edges": ["e1"] },
+        { "title": "Rank mentors", "detail": "The matching engine scores available mentors.", "edges": ["e3"] },
+        { "title": "Assign", "detail": "The match and its score are stored.", "edges": ["e4"] } ] },
+      { "name": "Sending a message", "steps": [
+        { "title": "Send", "detail": "The message goes to the chat API.", "edges": ["e1"] },
+        { "title": "Check for crisis", "detail": "A match creates a flag for administrators and shows a helpline.", "edges": ["e5", "e6"] },
+        { "title": "Reply", "detail": "If no mentor is available, the AI assistant answers within its domain.", "edges": ["e7"] } ] }
+    ]
+  },
+  "source": "README.md and backend source in rithwik1407/mindbridge"
+}

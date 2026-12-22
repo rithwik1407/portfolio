@@ -1,0 +1,63 @@
+{
+  "slug": "squadsync", "order": 1, "name": "SquadSync", "category": "Real-time team management app",
+  "summary": "A live app for a BGMI squad. The captain picks who plays, and only those players get the room details, minutes before the match.",
+  "status": { "label": "Live", "detail": "Deployed on Vercel and Render. The API runs on a free plan, so the first load after a quiet spell can be slow." },
+  "repoUrl": "https://github.com/rithwik1407/squad_alert", "demoUrl": "https://squad-alert.vercel.app",
+  "thumbnail": { "src": "/images/project-card-squadsync.svg", "alt": "Illustration of five players around a countdown, with four of them connected", "illustrative": true },
+  "screenshots": [],
+  "overview": "SquadSync is an installable web app that runs a mobile esports team. The captain schedules matches and confirms the squad. A set time before each match, usually two minutes, the selected players receive the room ID and password on the channels they use. The benched player gets nothing.",
+  "problem": "Room details for a match arrive at the last moment. Sharing them in a group chat reaches people who aren't playing and gets missed by people who are.",
+  "solution": "Each match becomes a delayed job in a queue. When it fires, a worker loads the confirmed squad and alerts each player by WhatsApp, web push or Telegram, trying the next channel until one succeeds and logging every attempt.",
+  "contribution": "Built for Team RARE, the squad Rithwik manages and plays in.",
+  "team": null,
+  "technologies": [
+    { "name": "React", "group": "frontend" }, { "name": "TypeScript", "group": "frontend" }, { "name": "Tailwind CSS", "group": "frontend" }, { "name": "Framer Motion", "group": "frontend" },
+    { "name": "Node.js", "group": "backend" }, { "name": "Express", "group": "backend" }, { "name": "BullMQ", "group": "backend" }, { "name": "REST APIs", "group": "backend" },
+    { "name": "MongoDB", "group": "database" }, { "name": "Redis", "group": "database" }, { "name": "Gemini API", "group": "ai" },
+    { "name": "Firebase Cloud Messaging", "group": "external" }, { "name": "Telegram Bot API", "group": "external" }, { "name": "WhatsApp Cloud API", "group": "external" }
+  ],
+  "features": [
+    { "title": "Alerts for the right people", "detail": "Only the confirmed players are contacted. If no squad is confirmed, only the captain is told." },
+    { "title": "Three channels", "detail": "WhatsApp, web push and Telegram are tried in turn, with a delivery history for every player." },
+    { "title": "Schedule from a photo", "detail": "The captain sends a schedule picture to the bot. It reads the matches and asks for confirmation before creating them." },
+    { "title": "AI team manager", "detail": "Answers questions from real match records and suggests squads with a visible score. Changes wait for the captain's approval." },
+    { "title": "Results and statistics", "detail": "Attendance, kills, damage, placements and a nightly team summary on Telegram." }
+  ],
+  "challenges": [
+    { "title": "Never alerting twice", "detail": "A scheduled run and a manual send can overlap. A unique index and a per-player claim make sure each player gets one alert per match." },
+    { "title": "Being on time on a free server", "detail": "A sleeping server can miss a job. On start-up, and every minute after, the app looks for alerts that are due and sends them, without repeating any." },
+    { "title": "Last-minute changes", "detail": "The squad locks once alerts are sent. An emergency substitution alerts only the player coming in." },
+    { "title": "An assistant that can't act alone", "detail": "The AI works through server-side tools and creates proposal cards. Nothing changes until the captain approves." }
+  ],
+  "architecture": {
+    "nodes": [
+      { "id": "pwa", "label": "Web app", "kind": "frontend", "tech": "React, Vercel", "description": "Installable app for the captain and players: schedule, squad picker, check-in, results and the AI page.", "col": 0, "row": 0 },
+      { "id": "bot", "label": "Telegram and WhatsApp bot", "kind": "external", "tech": "Bot APIs", "description": "Lets the captain create matches from a photo and lets players reply from the chat.", "col": 0, "row": 2 },
+      { "id": "api", "label": "API", "kind": "backend", "tech": "Express, TypeScript", "description": "Sign-in, matches, squads, results and bot commands. Input is validated with Zod.", "col": 1, "row": 1 },
+      { "id": "ai", "label": "Squad AI", "kind": "ai", "tech": "Gemini API", "description": "Answers from real records through server-side tools, and proposes actions for approval.", "col": 2, "row": 0 },
+      { "id": "queue", "label": "Job queue", "kind": "database", "tech": "BullMQ, Redis", "description": "Holds one delayed job per match. Rescheduling a match replaces its job.", "col": 2, "row": 2 },
+      { "id": "db", "label": "MongoDB", "kind": "database", "tech": "Mongoose", "description": "Teams, matches, squads, results and the notification log. Times are stored in UTC.", "col": 3, "row": 0 },
+      { "id": "worker", "label": "Alert worker", "kind": "backend", "tech": "Node.js", "description": "Runs when a match is due, loads the confirmed squad and sends each alert once.", "col": 3, "row": 2 },
+      { "id": "channels", "label": "Message channels", "kind": "external", "tech": "WhatsApp, FCM, Telegram", "description": "Tried in turn for each player until one delivers.", "col": 4, "row": 1 }
+    ],
+    "edges": [
+      { "id": "e1", "from": "pwa", "to": "api", "label": "REST" }, { "id": "e2", "from": "bot", "to": "api", "label": "webhooks" },
+      { "id": "e3", "from": "api", "to": "ai", "label": "question" }, { "id": "e4", "from": "ai", "to": "db", "label": "tools" },
+      { "id": "e5", "from": "api", "to": "db", "label": "matches" }, { "id": "e6", "from": "api", "to": "queue", "label": "delayed job" },
+      { "id": "e7", "from": "queue", "to": "worker", "label": "job due" }, { "id": "e8", "from": "worker", "to": "db", "label": "squad, log" },
+      { "id": "e9", "from": "worker", "to": "channels", "label": "alerts" }
+    ],
+    "flows": [
+      { "name": "From schedule to alert", "steps": [
+        { "title": "Schedule", "detail": "The captain adds a match and confirms the squad in the app.", "edges": ["e1", "e5"] },
+        { "title": "Queue", "detail": "The API adds a delayed job, due a set time before the start.", "edges": ["e6"] },
+        { "title": "Wake up", "detail": "The job fires and the worker loads the confirmed squad.", "edges": ["e7", "e8"] },
+        { "title": "Alert", "detail": "Each selected player gets the room details on the first channel that works.", "edges": ["e9"] } ] },
+      { "name": "Asking Squad AI", "steps": [
+        { "title": "Ask", "detail": "The captain asks for a squad suggestion.", "edges": ["e1", "e3"] },
+        { "title": "Look up", "detail": "The assistant calls tools that read real match records.", "edges": ["e4"] },
+        { "title": "Approve", "detail": "The suggestion arrives as a proposal, and is saved only after the captain approves.", "edges": ["e1", "e5"] } ] }
+    ]
+  },
+  "source": "README.md in rithwik1407/squad_alert"
+}

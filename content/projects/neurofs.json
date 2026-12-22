@@ -1,0 +1,303 @@
+{
+  "slug": "neurofs",
+  "order": 4,
+  "name": "NeuroFS",
+  "category": "Semantic file system",
+  "summary": "A file manager that reads your documents and arranges them into real folders by what they are about, entirely on your own machine.",
+  "status": {
+    "label": "Working release",
+    "detail": "65 automated tests pass on Linux. The full Windows 11 test run is still open."
+  },
+  "repoUrl": "https://github.com/rithwik1407/SEFS",
+  "demoUrl": null,
+  "thumbnail": {
+    "src": "/images/project-card-neurofs.svg",
+    "alt": "Illustration of documents gathered into glowing clusters",
+    "illustrative": true
+  },
+  "screenshots": [
+    {
+      "src": "/images/projects/neurofs-map.webp",
+      "alt": "NeuroFS 3D semantic map with documents as spheres grouped into folder territories"
+    },
+    {
+      "src": "/images/projects/neurofs-overview.webp",
+      "alt": "NeuroFS overview page with the entropy orb and trend"
+    }
+  ],
+  "overview": "NeuroFS, published as SEFS (Semantic Entropy File System), watches a folder, reads every PDF and text file in it, and groups them by meaning. The folders are real, so Windows Explorer shows the same structure the app does.",
+  "problem": "Download folders fill with files whose names say nothing about their content, and sorting them by name or date doesn't help anyone find them again.",
+  "solution": "Documents are embedded locally, clustered by similarity and moved into folders named after their shared concepts. A watcher keeps the disk and the app in sync, and every move is journaled so it can be undone.",
+  "contribution": "Individual project. Every commit in the public repository comes from the rithwik1407 account.",
+  "team": null,
+  "technologies": [
+    {
+      "name": "Python",
+      "group": "backend"
+    },
+    {
+      "name": "FastAPI",
+      "group": "backend"
+    },
+    {
+      "name": "WebSocket",
+      "group": "backend"
+    },
+    {
+      "name": "Transformers",
+      "group": "ai"
+    },
+    {
+      "name": "Scikit-learn",
+      "group": "ai"
+    },
+    {
+      "name": "SQLite",
+      "group": "database"
+    },
+    {
+      "name": "React",
+      "group": "frontend"
+    },
+    {
+      "name": "TypeScript",
+      "group": "frontend"
+    },
+    {
+      "name": "Three.js",
+      "group": "frontend"
+    },
+    {
+      "name": "Electron",
+      "group": "frontend"
+    }
+  ],
+  "features": [
+    {
+      "title": "Grouping by meaning",
+      "detail": "Sentence-transformer embeddings and agglomerative clustering, with an offline lexical model as a fallback."
+    },
+    {
+      "title": "Safe moves",
+      "detail": "Moves are journaled and verified by hash. Nothing is overwritten, and the last organisation can be undone."
+    },
+    {
+      "title": "Respects manual sorting",
+      "detail": "A file you move yourself is pinned there. A folder you rename keeps your name."
+    },
+    {
+      "title": "Search by meaning",
+      "detail": "A question finds the right document and the passage that matches."
+    },
+    {
+      "title": "3D semantic map",
+      "detail": "Documents appear as spheres and folders as territories, updated live as files change."
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Keeping disk and database consistent",
+      "detail": "Every state change runs on one engine thread, and each move is written to a journal before the file is touched. Unfinished moves are resolved at the next start."
+    },
+    {
+      "title": "Folders that stay put",
+      "detail": "Re-clustering produces anonymous groups, so new clusters are matched to existing folders with the Hungarian algorithm and files move only when another folder is clearly better."
+    },
+    {
+      "title": "Windows file events",
+      "detail": "Explorer reports a move as a delete plus a create. Deleted files are held briefly and matched by content hash so their identity survives."
+    },
+    {
+      "title": "Measuring order",
+      "detail": "Workspace entropy turns placement confidence into one number that falls as files are organised."
+    }
+  ],
+  "architecture": {
+    "nodes": [
+      {
+        "id": "disk",
+        "label": "Workspace folder",
+        "kind": "external",
+        "tech": "Windows Explorer",
+        "description": "Real files and folders on the user's disk.",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "watch",
+        "label": "Watcher",
+        "kind": "backend",
+        "tech": "watchdog",
+        "description": "Queues file events. A full scan at start-up and every five minutes catches anything it missed.",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "engine",
+        "label": "Engine thread",
+        "kind": "backend",
+        "tech": "Python",
+        "description": "The only writer. Debounces events, hashes and extracts text, then plans the moves.",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "embed",
+        "label": "Embedder",
+        "kind": "ai",
+        "tech": "all-MiniLM-L6-v2",
+        "description": "Turns each document into a vector locally. A lexical model works without any download.",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "cluster",
+        "label": "Clustering and naming",
+        "kind": "ai",
+        "tech": "Scikit-learn",
+        "description": "Groups documents, matches groups to existing folders and names new ones with class-based TF-IDF.",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "move",
+        "label": "Organizer",
+        "kind": "backend",
+        "tech": "Python",
+        "description": "Carries out journaled, hash-verified moves with undo and crash recovery.",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "db",
+        "label": "SQLite",
+        "kind": "database",
+        "tech": "SQLite, WAL mode",
+        "description": "Files, folders, chunks, the operation journal and entropy snapshots.",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "id": "api",
+        "label": "Local API",
+        "kind": "backend",
+        "tech": "FastAPI, WebSocket",
+        "description": "Serves the interface on the local machine and broadcasts changes.",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "id": "ui",
+        "label": "Desktop and web UI",
+        "kind": "frontend",
+        "tech": "React, Three.js, Electron",
+        "description": "The 3D map, overview, folders, search and activity screens.",
+        "col": 0,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "disk",
+        "to": "watch",
+        "label": "file events"
+      },
+      {
+        "id": "e2",
+        "from": "watch",
+        "to": "engine",
+        "label": "queue"
+      },
+      {
+        "id": "e3",
+        "from": "engine",
+        "to": "embed",
+        "label": "text chunks"
+      },
+      {
+        "id": "e4",
+        "from": "embed",
+        "to": "cluster",
+        "label": "vectors"
+      },
+      {
+        "id": "e5",
+        "from": "cluster",
+        "to": "move",
+        "label": "move plan"
+      },
+      {
+        "id": "e6",
+        "from": "move",
+        "to": "disk",
+        "label": "moves"
+      },
+      {
+        "id": "e7",
+        "from": "engine",
+        "to": "db",
+        "label": "state, journal"
+      },
+      {
+        "id": "e8",
+        "from": "db",
+        "to": "api",
+        "label": "reads"
+      },
+      {
+        "id": "e9",
+        "from": "api",
+        "to": "ui",
+        "label": "live updates"
+      }
+    ],
+    "flows": [
+      {
+        "name": "A new file arrives",
+        "steps": [
+          {
+            "title": "Notice",
+            "detail": "The watcher queues the event once the file has stopped changing.",
+            "edges": [
+              "e1",
+              "e2"
+            ]
+          },
+          {
+            "title": "Understand",
+            "detail": "The engine extracts text and the embedder turns it into vectors.",
+            "edges": [
+              "e3"
+            ]
+          },
+          {
+            "title": "Group",
+            "detail": "Clustering decides which folder the document belongs to.",
+            "edges": [
+              "e4"
+            ]
+          },
+          {
+            "title": "Move",
+            "detail": "The organizer writes the journal entry, moves the file and checks its hash.",
+            "edges": [
+              "e5",
+              "e6"
+            ]
+          },
+          {
+            "title": "Show",
+            "detail": "State is stored and the interface updates over the WebSocket.",
+            "edges": [
+              "e7",
+              "e8",
+              "e9"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "source": "README.md, PROJECT_STATUS.md and docs/architecture.md in rithwik1407/SEFS"
+}

@@ -1,0 +1,334 @@
+{
+  "slug": "kubernetes-ids",
+  "order": 2,
+  "name": "Kubernetes IDS",
+  "category": "Machine learning and cluster security",
+  "summary": "Watches live traffic in a Kubernetes cluster, detects attacks with a trained model and behaviour rules, and draws attackers into isolated decoys.",
+  "status": {
+    "label": "Working lab system",
+    "detail": "Runs inside a K3s cluster and is kept private on purpose, so there is no public demo."
+  },
+  "repoUrl": "https://github.com/rithwik1407/kubernetes-mine",
+  "demoUrl": null,
+  "thumbnail": {
+    "src": "/images/project-card-kubernetes.svg",
+    "alt": "Illustration of a cluster of nodes with one threat diverted to a decoy",
+    "illustrative": true
+  },
+  "screenshots": [
+    {
+      "src": "/images/projects/kubernetes-overview.webp",
+      "alt": "Kubernetes IDS dashboard with a live cluster map and threat level"
+    },
+    {
+      "src": "/images/projects/kubernetes-lab.webp",
+      "alt": "Kubernetes IDS attack lab for generating test traffic"
+    }
+  ],
+  "overview": "Kubernetes IDS, published as kubernetes-mine, is an intrusion detection and deception system for a K3s cluster. It captures pod traffic, turns it into flow features, scores every flow and responds to confident attacks by deploying decoys. Everything runs from one dashboard, including a lab that generates attack traffic for testing.",
+  "problem": "Pods talk to each other inside a cluster where a perimeter firewall can't see them, and a detector that only raises alerts leaves the attacker free to continue.",
+  "solution": "Traffic is captured in short windows whose length adapts to the threat level. A Random Forest trained on the cluster's own traffic classifies each flow, while behaviour rules catch scans that look harmless one request at a time. A MAPE-K controller then deploys isolated decoys matched to the attack.",
+  "contribution": null,
+  "team": "Major project, built with a team.",
+  "technologies": [
+    {
+      "name": "Python",
+      "group": "backend"
+    },
+    {
+      "name": "FastAPI",
+      "group": "backend"
+    },
+    {
+      "name": "Kubernetes",
+      "group": "backend"
+    },
+    {
+      "name": "Docker",
+      "group": "backend"
+    },
+    {
+      "name": "REST APIs",
+      "group": "backend"
+    },
+    {
+      "name": "Scikit-learn",
+      "group": "ai"
+    },
+    {
+      "name": "XGBoost",
+      "group": "ai"
+    },
+    {
+      "name": "LightGBM",
+      "group": "ai"
+    },
+    {
+      "name": "SQLite",
+      "group": "database"
+    },
+    {
+      "name": "JavaScript",
+      "group": "frontend"
+    },
+    {
+      "name": "tcpdump",
+      "group": "external"
+    },
+    {
+      "name": "CICFlowMeter",
+      "group": "external"
+    }
+  ],
+  "features": [
+    {
+      "title": "Two kinds of detection",
+      "detail": "A model for port scans, brute force, web attacks and denial of service, plus burst and port-sweep rules for reconnaissance."
+    },
+    {
+      "title": "Adaptive capture window",
+      "detail": "The window moves between 1, 3, 5 and 10 seconds by fixed rules, and every change is stored with its evidence."
+    },
+    {
+      "title": "Automatic decoys",
+      "detail": "Decoys are deployed for confident attacks, isolated by network policy and removed when they expire."
+    },
+    {
+      "title": "Attack lab",
+      "detail": "Generates benign and attack traffic against lab apps only, then shows what was detected."
+    },
+    {
+      "title": "Least privilege",
+      "detail": "The controller can manage decoys and lab jobs, and has no access to secrets or system namespaces."
+    }
+  ],
+  "challenges": [
+    {
+      "title": "A benchmark is not the real network",
+      "detail": "A model trained on the public CIC-IDS2017 dataset reached a macro F1 of 0.9522 there, yet labelled this lab's attacks as benign, because the flow extractor produced different values. Retraining on the lab's own labelled flows detects 90.1% of attack flows in capture sessions it had never seen."
+    },
+    {
+      "title": "Knowing the limits",
+      "detail": "Slow denial of service is the weakest class, with 64% recall, and the live model has only seen traffic from this lab's generator."
+    },
+    {
+      "title": "Seeing a scan",
+      "detail": "One scan request looks normal. Counting flows and ports from one source within a window exposes the pattern."
+    },
+    {
+      "title": "Replacing a live model safely",
+      "detail": "A retrained model goes live only if no attack class gets worse on held-out flows. The previous model is always kept."
+    }
+  ],
+  "architecture": {
+    "nodes": [
+      {
+        "id": "lab",
+        "label": "Attack lab",
+        "kind": "external",
+        "tech": "Kubernetes Jobs",
+        "description": "Generates benign and attack traffic. Network policy limits it to the lab.",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "apps",
+        "label": "Target apps",
+        "kind": "external",
+        "tech": "Node-RED, Grafana, InfluxDB",
+        "description": "The lab applications that receive the traffic.",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "capture",
+        "label": "Adaptive capture",
+        "kind": "backend",
+        "tech": "tcpdump",
+        "description": "Records pod traffic on the cluster bridge in windows of 1 to 10 seconds.",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "flows",
+        "label": "Flow features",
+        "kind": "backend",
+        "tech": "CICFlowMeter",
+        "description": "Turns packets into flow records with the 68 features the model was trained on.",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "model",
+        "label": "Classifier",
+        "kind": "ai",
+        "tech": "Random Forest",
+        "description": "Labels each flow as benign or one of four attack types, with a confidence.",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "rules",
+        "label": "Behaviour rules",
+        "kind": "backend",
+        "tech": "Python",
+        "description": "Finds bursts of flows and port sweeps from a single source.",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "ctrl",
+        "label": "Deception controller",
+        "kind": "backend",
+        "tech": "MAPE-K loop",
+        "description": "Decides when a detection deserves a decoy, deploys it and cleans it up.",
+        "col": 4,
+        "row": 0
+      },
+      {
+        "id": "decoy",
+        "label": "Decoys",
+        "kind": "external",
+        "tech": "Isolated pods",
+        "description": "Imitate the targeted service and record what the attacker does.",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "db",
+        "label": "Knowledge base",
+        "kind": "database",
+        "tech": "SQLite",
+        "description": "Captures, detections, window changes and decoy interactions.",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "ui",
+        "label": "Dashboard",
+        "kind": "frontend",
+        "tech": "FastAPI, JavaScript",
+        "description": "Live cluster map, detections, decoys, model results and the attack lab controls.",
+        "col": 1,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "lab",
+        "to": "apps",
+        "label": "traffic"
+      },
+      {
+        "id": "e2",
+        "from": "apps",
+        "to": "capture",
+        "label": "packets"
+      },
+      {
+        "id": "e3",
+        "from": "capture",
+        "to": "flows",
+        "label": "PCAP"
+      },
+      {
+        "id": "e4",
+        "from": "flows",
+        "to": "model",
+        "label": "features"
+      },
+      {
+        "id": "e5",
+        "from": "flows",
+        "to": "rules",
+        "label": "flows"
+      },
+      {
+        "id": "e6",
+        "from": "model",
+        "to": "ctrl",
+        "label": "attack"
+      },
+      {
+        "id": "e7",
+        "from": "rules",
+        "to": "ctrl",
+        "label": "scan"
+      },
+      {
+        "id": "e8",
+        "from": "ctrl",
+        "to": "decoy",
+        "label": "deploy"
+      },
+      {
+        "id": "e9",
+        "from": "decoy",
+        "to": "db",
+        "label": "interactions"
+      },
+      {
+        "id": "e10",
+        "from": "rules",
+        "to": "db",
+        "label": "detections"
+      },
+      {
+        "id": "e11",
+        "from": "db",
+        "to": "ui",
+        "label": "live stream"
+      }
+    ],
+    "flows": [
+      {
+        "name": "From attack to decoy",
+        "steps": [
+          {
+            "title": "Traffic",
+            "detail": "The lab sends a known attack to a target app.",
+            "edges": [
+              "e1"
+            ]
+          },
+          {
+            "title": "Capture",
+            "detail": "Packets are recorded in a short window and converted to flows.",
+            "edges": [
+              "e2",
+              "e3"
+            ]
+          },
+          {
+            "title": "Detect",
+            "detail": "The model scores each flow while the rules look for bursts and sweeps.",
+            "edges": [
+              "e4",
+              "e5"
+            ]
+          },
+          {
+            "title": "Respond",
+            "detail": "The controller deploys a decoy that matches the attack.",
+            "edges": [
+              "e6",
+              "e7",
+              "e8"
+            ]
+          },
+          {
+            "title": "Learn",
+            "detail": "Decoy interactions and detections are stored and shown live.",
+            "edges": [
+              "e9",
+              "e10",
+              "e11"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "source": "README.md, docs and models/k8s-lab-live in rithwik1407/kubernetes-mine"
+}

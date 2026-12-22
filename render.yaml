@@ -1,0 +1,22 @@
+# Render Blueprint for the API. The site itself deploys to Vercel (see docs/DEPLOYMENT.md).
+services:
+  - type: web
+    name: devverse-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-server-header
+    healthCheckPath: /ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ENVIRONMENT
+        value: production
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: DATABASE_URL # PostgreSQL with pgvector, for example a Neon connection string
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS # the site's address, for example https://your-site.vercel.app
+        sync: false

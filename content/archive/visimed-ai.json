@@ -1,0 +1,200 @@
+{
+  "slug": "visimed-ai",
+  "order": 5,
+  "name": "VisiMed AI",
+  "category": "Explainable computer vision",
+  "summary": "An API that grades diabetic retinopathy from retinal images and shows which regions drove the result.",
+  "status": {
+    "label": "Prototype",
+    "detail": "Backend and training code. The repository does not include a trained model or accuracy results."
+  },
+  "repoUrl": "https://github.com/rithwik1407/Clarity-In-Care",
+  "demoUrl": null,
+  "thumbnail": {
+    "src": "/images/project-card-visimed.svg",
+    "alt": "Illustration of a scan with a highlighted region",
+    "illustrative": true
+  },
+  "screenshots": [],
+  "overview": "A FastAPI service that sorts retinal images into five severity levels of diabetic retinopathy and returns a Grad-CAM heatmap with each prediction.",
+  "problem": "A severity grade on its own gives a clinician no way to see what the model looked at.",
+  "solution": "Images are enhanced with CLAHE, classified by a ResNet-50 model and explained with a Grad-CAM heatmap stored next to the patient's scan history.",
+  "contribution": null,
+  "team": null,
+  "technologies": [
+    {
+      "name": "Python",
+      "group": "backend"
+    },
+    {
+      "name": "FastAPI",
+      "group": "backend"
+    },
+    {
+      "name": "REST APIs",
+      "group": "backend"
+    },
+    {
+      "name": "Docker",
+      "group": "backend"
+    },
+    {
+      "name": "PyTorch",
+      "group": "ai"
+    },
+    {
+      "name": "OpenCV",
+      "group": "ai"
+    },
+    {
+      "name": "SQLite",
+      "group": "database"
+    },
+    {
+      "name": "AWS S3",
+      "group": "external"
+    }
+  ],
+  "features": [
+    {
+      "title": "Five severity levels",
+      "detail": "From no retinopathy to proliferative."
+    },
+    {
+      "title": "Visual explanation",
+      "detail": "A Grad-CAM heatmap for each prediction."
+    },
+    {
+      "title": "Scan history",
+      "detail": "Patients and their past scans are stored and can be listed."
+    }
+  ],
+  "challenges": [],
+  "architecture": {
+    "nodes": [
+      {
+        "id": "api",
+        "label": "FastAPI service",
+        "kind": "backend",
+        "tech": "FastAPI",
+        "description": "Patient and prediction endpoints.",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "pre",
+        "label": "Preprocessing",
+        "kind": "backend",
+        "tech": "OpenCV, CLAHE",
+        "description": "Contrast enhancement and resizing to 224 by 224.",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "model",
+        "label": "Severity model",
+        "kind": "ai",
+        "tech": "PyTorch, ResNet-50",
+        "description": "Classifies the image into five severity levels.",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "cam",
+        "label": "Grad-CAM",
+        "kind": "ai",
+        "tech": "PyTorch",
+        "description": "Highlights the regions that drove the prediction.",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "s3",
+        "label": "Image storage",
+        "kind": "external",
+        "tech": "AWS S3",
+        "description": "Stores scans and heatmaps.",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "db",
+        "label": "Database",
+        "kind": "database",
+        "tech": "SQLite",
+        "description": "Patients and scan history.",
+        "col": 1,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "api",
+        "to": "pre",
+        "label": "image"
+      },
+      {
+        "id": "e2",
+        "from": "pre",
+        "to": "model",
+        "label": "tensor"
+      },
+      {
+        "id": "e3",
+        "from": "model",
+        "to": "cam",
+        "label": "activations"
+      },
+      {
+        "id": "e4",
+        "from": "cam",
+        "to": "s3",
+        "label": "heatmap"
+      },
+      {
+        "id": "e5",
+        "from": "api",
+        "to": "db",
+        "label": "history"
+      }
+    ],
+    "flows": [
+      {
+        "name": "Predicting from a scan",
+        "steps": [
+          {
+            "title": "Upload",
+            "detail": "The image is enhanced and resized.",
+            "edges": [
+              "e1"
+            ]
+          },
+          {
+            "title": "Classify",
+            "detail": "The model returns a severity level.",
+            "edges": [
+              "e2"
+            ]
+          },
+          {
+            "title": "Explain",
+            "detail": "Grad-CAM produces a heatmap, which is stored.",
+            "edges": [
+              "e3",
+              "e4"
+            ]
+          },
+          {
+            "title": "Record",
+            "detail": "The scan is added to the patient's history.",
+            "edges": [
+              "e5"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "source": "README.md and backend/config in rithwik1407/Clarity-In-Care"
+}

@@ -1,0 +1,671 @@
+{
+  "topics": [
+    {
+      "id": "dsa",
+      "name": "Data structures and algorithms",
+      "questions": [
+        {
+          "id": "dsa-1",
+          "level": "easy",
+          "question": "How does a hash map find a value, and what happens when two keys land in the same bucket?",
+          "keyPoints": [
+            {
+              "label": "Hash function maps the key to a bucket",
+              "keywords": [
+                "hash"
+              ]
+            },
+            {
+              "label": "Collisions handled by chaining or open addressing",
+              "keywords": [
+                "chain",
+                "linked list",
+                "probing",
+                "open address"
+              ]
+            },
+            {
+              "label": "Average constant time, worst case linear",
+              "keywords": [
+                "o(1)",
+                "constant"
+              ]
+            }
+          ],
+          "modelAnswer": "The key's hash picks a bucket, so lookup is O(1) on average. Collisions are kept in a list or tree in the bucket, or placed in another slot by probing. If many keys collide, lookup degrades towards O(n), which is why tables resize."
+        },
+        {
+          "id": "dsa-2",
+          "level": "medium",
+          "question": "Given an array of integers and a target, how would you find two numbers that add up to it? State the complexity.",
+          "keyPoints": [
+            {
+              "label": "One pass with a hash map or set of seen values",
+              "keywords": [
+                "hash",
+                "map",
+                "set",
+                "dictionary"
+              ]
+            },
+            {
+              "label": "Look up the complement",
+              "keywords": [
+                "complement",
+                "target -",
+                "target minus",
+                "difference"
+              ]
+            },
+            {
+              "label": "Linear time",
+              "keywords": [
+                "o(n)",
+                "linear"
+              ]
+            }
+          ],
+          "modelAnswer": "Walk the array once and keep a map from value to index. For each number, check whether target minus that number is already in the map. This takes O(n) time and O(n) space. If the array is sorted, two pointers use O(1) extra space."
+        },
+        {
+          "id": "dsa-3",
+          "level": "medium",
+          "question": "When would you use breadth-first search instead of depth-first search?",
+          "keyPoints": [
+            {
+              "label": "Shortest path in an unweighted graph",
+              "keywords": [
+                "shortest",
+                "fewest",
+                "unweighted"
+              ]
+            },
+            {
+              "label": "Queue against stack or recursion",
+              "keywords": [
+                "queue"
+              ]
+            },
+            {
+              "label": "Memory trade-off",
+              "keywords": [
+                "memory",
+                "space",
+                "width",
+                "depth"
+              ]
+            }
+          ],
+          "modelAnswer": "BFS explores level by level with a queue, so it finds the shortest path in an unweighted graph. DFS uses a stack or recursion and suits exhaustive exploration, cycle detection and topological sort. BFS memory grows with the width of the graph, DFS memory with its depth."
+        },
+        {
+          "id": "dsa-4",
+          "level": "hard",
+          "question": "How would you design a cache that evicts the least recently used item with constant-time reads and writes?",
+          "keyPoints": [
+            {
+              "label": "Hash map for lookup",
+              "keywords": [
+                "hash",
+                "map",
+                "dictionary"
+              ]
+            },
+            {
+              "label": "Doubly linked list for order",
+              "keywords": [
+                "linked list",
+                "doubly"
+              ]
+            },
+            {
+              "label": "Move to front on access, evict from the tail",
+              "keywords": [
+                "front",
+                "head",
+                "tail",
+                "evict"
+              ]
+            }
+          ],
+          "modelAnswer": "Keep a hash map from key to node and a doubly linked list ordered by use. A read or write moves the node to the front. When capacity is exceeded, remove the tail node and its map entry. Every step is O(1)."
+        }
+      ]
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "questions": [
+        {
+          "id": "java-1",
+          "level": "easy",
+          "question": "What is the difference between == and equals() in Java?",
+          "keyPoints": [
+            {
+              "label": "== compares references for objects",
+              "keywords": [
+                "reference",
+                "memory",
+                "same object"
+              ]
+            },
+            {
+              "label": "equals compares logical value",
+              "keywords": [
+                "value",
+                "content",
+                "logical"
+              ]
+            },
+            {
+              "label": "Override hashCode with equals",
+              "keywords": [
+                "hashcode"
+              ]
+            }
+          ],
+          "modelAnswer": "For objects, == checks whether both variables point to the same object, while equals() checks logical equality as the class defines it. A class that overrides equals() must also override hashCode(), or hash-based collections will misbehave."
+        },
+        {
+          "id": "java-2",
+          "level": "medium",
+          "question": "How do HashMap and ConcurrentHashMap differ?",
+          "keyPoints": [
+            {
+              "label": "HashMap is not thread-safe",
+              "keywords": [
+                "thread-safe",
+                "thread safe",
+                "not safe",
+                "race"
+              ]
+            },
+            {
+              "label": "Fine-grained locking or CAS",
+              "keywords": [
+                "lock",
+                "cas",
+                "bucket",
+                "segment"
+              ]
+            },
+            {
+              "label": "Null keys and values",
+              "keywords": [
+                "null"
+              ]
+            }
+          ],
+          "modelAnswer": "HashMap is not thread-safe. ConcurrentHashMap allows concurrent reads without locking and locks only the affected bin on writes, so it scales better than a synchronized map. It doesn't allow null keys or values, because null would be ambiguous under concurrency."
+        },
+        {
+          "id": "java-3",
+          "level": "medium",
+          "question": "What does the volatile keyword guarantee, and what does it not guarantee?",
+          "keyPoints": [
+            {
+              "label": "Visibility across threads",
+              "keywords": [
+                "visib",
+                "main memory",
+                "latest"
+              ]
+            },
+            {
+              "label": "Not atomic for compound operations",
+              "keywords": [
+                "atomic",
+                "increment",
+                "compound"
+              ]
+            },
+            {
+              "label": "Ordering, happens-before",
+              "keywords": [
+                "order",
+                "happens-before",
+                "reorder"
+              ]
+            }
+          ],
+          "modelAnswer": "A write to a volatile variable is visible to every later read in other threads, and it establishes a happens-before relationship that limits reordering. It doesn't make compound operations such as count++ atomic. Use AtomicInteger or a lock for those."
+        },
+        {
+          "id": "java-4",
+          "level": "hard",
+          "question": "How does garbage collection decide which objects to remove, and why is the heap split into generations?",
+          "keyPoints": [
+            {
+              "label": "Reachability from GC roots",
+              "keywords": [
+                "reachab",
+                "root"
+              ]
+            },
+            {
+              "label": "Most objects die young",
+              "keywords": [
+                "young",
+                "short-lived",
+                "short lived"
+              ]
+            },
+            {
+              "label": "Promotion to the old generation",
+              "keywords": [
+                "old",
+                "promot",
+                "tenured"
+              ]
+            }
+          ],
+          "modelAnswer": "Objects that can't be reached from GC roots, such as stack references and static fields, can be reclaimed. Most objects die young, so collecting a small young generation often is cheap. Survivors are promoted to the old generation, which is collected less often."
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "questions": [
+        {
+          "id": "py-1",
+          "level": "easy",
+          "question": "What is the difference between a list and a tuple, and when would you choose each?",
+          "keyPoints": [
+            {
+              "label": "Lists are mutable, tuples are not",
+              "keywords": [
+                "mutable",
+                "immutable",
+                "change"
+              ]
+            },
+            {
+              "label": "Tuples can be hashable",
+              "keywords": [
+                "hash",
+                "key"
+              ]
+            },
+            {
+              "label": "Intent: collection against fixed record",
+              "keywords": [
+                "fixed",
+                "record",
+                "constant"
+              ]
+            }
+          ],
+          "modelAnswer": "A list is mutable and suits a collection that changes. A tuple is immutable and suits a fixed record. A tuple of hashable items can be a dictionary key or a set member, and a list can't."
+        },
+        {
+          "id": "py-2",
+          "level": "medium",
+          "question": "What does the global interpreter lock mean for threads in CPython?",
+          "keyPoints": [
+            {
+              "label": "One thread runs bytecode at a time",
+              "keywords": [
+                "one thread",
+                "single thread",
+                "at a time",
+                "bytecode"
+              ]
+            },
+            {
+              "label": "I/O-bound work still benefits",
+              "keywords": [
+                "i/o",
+                "io-bound",
+                "io bound",
+                "network"
+              ]
+            },
+            {
+              "label": "Processes for CPU-bound work",
+              "keywords": [
+                "multiprocess",
+                "process"
+              ]
+            }
+          ],
+          "modelAnswer": "In the standard CPython build, only one thread runs Python bytecode at a time. Threads still help I/O-bound work, because the lock is released while waiting. CPU-bound work needs processes, native extensions that release the lock, or the free-threaded build."
+        },
+        {
+          "id": "py-3",
+          "level": "medium",
+          "question": "How do generators work, and why use one instead of returning a list?",
+          "keyPoints": [
+            {
+              "label": "yield produces values lazily",
+              "keywords": [
+                "yield",
+                "lazy",
+                "lazily",
+                "on demand"
+              ]
+            },
+            {
+              "label": "Constant memory",
+              "keywords": [
+                "memory"
+              ]
+            },
+            {
+              "label": "State is kept between values",
+              "keywords": [
+                "state",
+                "resume",
+                "pause"
+              ]
+            }
+          ],
+          "modelAnswer": "A function with yield returns an iterator that runs until the next yield, hands over a value and pauses with its state intact. Values are produced on demand, so memory stays small for large or endless streams. A generator can be consumed only once."
+        },
+        {
+          "id": "py-4",
+          "level": "hard",
+          "question": "How does asyncio run many tasks on one thread, and what breaks it?",
+          "keyPoints": [
+            {
+              "label": "Event loop schedules coroutines",
+              "keywords": [
+                "event loop"
+              ]
+            },
+            {
+              "label": "Tasks yield at await",
+              "keywords": [
+                "await",
+                "yield"
+              ]
+            },
+            {
+              "label": "Blocking calls stall everything",
+              "keywords": [
+                "block"
+              ]
+            }
+          ],
+          "modelAnswer": "An event loop runs one coroutine until it awaits something that isn't ready, then switches to another. This suits many concurrent I/O waits. A blocking call or a long computation stalls every task, so it should run in an executor or a separate process."
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "questions": [
+        {
+          "id": "re-1",
+          "level": "easy",
+          "question": "Why does React ask for a key when you render a list?",
+          "keyPoints": [
+            {
+              "label": "Identity between renders",
+              "keywords": [
+                "identity",
+                "identify",
+                "which item",
+                "track"
+              ]
+            },
+            {
+              "label": "Correct reuse of state and DOM",
+              "keywords": [
+                "state",
+                "reuse",
+                "dom",
+                "reconcil"
+              ]
+            },
+            {
+              "label": "An index is unsafe when order changes",
+              "keywords": [
+                "index",
+                "reorder",
+                "order"
+              ]
+            }
+          ],
+          "modelAnswer": "A key tells React which item is which between renders, so it can keep the right DOM nodes and component state. An array index works only if the list never reorders, inserts or removes items. Otherwise use a stable id."
+        },
+        {
+          "id": "re-2",
+          "level": "medium",
+          "question": "When should you use useEffect, and when should you avoid it?",
+          "keyPoints": [
+            {
+              "label": "Synchronising with something outside React",
+              "keywords": [
+                "external",
+                "outside",
+                "synchron",
+                "subscription",
+                "api"
+              ]
+            },
+            {
+              "label": "Avoid for derived state",
+              "keywords": [
+                "derive",
+                "calculate during render",
+                "compute"
+              ]
+            },
+            {
+              "label": "Clean-up",
+              "keywords": [
+                "clean"
+              ]
+            }
+          ],
+          "modelAnswer": "Use an effect to synchronise with something outside React, such as a subscription or a DOM API, and return a clean-up function. Don't use it to compute values from props or state, which belongs in render, or to respond to a click, which belongs in the event handler."
+        },
+        {
+          "id": "re-3",
+          "level": "medium",
+          "question": "What causes a component to re-render, and how would you stop an expensive one from doing so needlessly?",
+          "keyPoints": [
+            {
+              "label": "State, parent or context change",
+              "keywords": [
+                "state",
+                "parent",
+                "context"
+              ]
+            },
+            {
+              "label": "memo and stable props",
+              "keywords": [
+                "memo",
+                "usememo",
+                "usecallback",
+                "compiler"
+              ]
+            },
+            {
+              "label": "Move state down or measure first",
+              "keywords": [
+                "profil",
+                "move state",
+                "colocat",
+                "measure"
+              ]
+            }
+          ],
+          "modelAnswer": "A component renders again when its state changes, its parent renders or a context it reads changes. Measure with the profiler first. Then move state closer to where it is used, or wrap the expensive component in memo with stable props. The React Compiler can apply much of this automatically."
+        },
+        {
+          "id": "re-4",
+          "level": "hard",
+          "question": "What is a hydration mismatch in a server-rendered React app, and how do you prevent it?",
+          "keyPoints": [
+            {
+              "label": "Server HTML differs from the first client render",
+              "keywords": [
+                "differ",
+                "mismatch",
+                "match"
+              ]
+            },
+            {
+              "label": "Browser-only values or time",
+              "keywords": [
+                "window",
+                "date",
+                "random",
+                "localstorage",
+                "browser"
+              ]
+            },
+            {
+              "label": "Move those values after mount or to the server",
+              "keywords": [
+                "effect",
+                "mount",
+                "server"
+              ]
+            }
+          ],
+          "modelAnswer": "Hydration expects the first client render to match the server's HTML. Values such as the current time, random numbers or localStorage break that. Render a stable value first and update it after mount, or pass the server's value down as a prop."
+        }
+      ]
+    },
+    {
+      "id": "ai-ml",
+      "name": "AI and machine learning",
+      "questions": [
+        {
+          "id": "ai-1",
+          "level": "easy",
+          "question": "What is overfitting, and how would you detect it?",
+          "keyPoints": [
+            {
+              "label": "Learns noise in the training data",
+              "keywords": [
+                "noise",
+                "memor",
+                "training data"
+              ]
+            },
+            {
+              "label": "Gap between training and validation",
+              "keywords": [
+                "validation",
+                "test",
+                "gap"
+              ]
+            },
+            {
+              "label": "Remedies such as regularisation or more data",
+              "keywords": [
+                "regular",
+                "dropout",
+                "more data",
+                "early stop"
+              ]
+            }
+          ],
+          "modelAnswer": "An overfitted model has learned noise in its training data and doesn't generalise. It shows as low training error with clearly higher validation error. Remedies include more data, regularisation, dropout, early stopping or a simpler model."
+        },
+        {
+          "id": "ai-2",
+          "level": "medium",
+          "question": "How does retrieval-augmented generation reduce made-up answers, and where can it still fail?",
+          "keyPoints": [
+            {
+              "label": "Retrieve relevant passages first",
+              "keywords": [
+                "retriev",
+                "search",
+                "embedding"
+              ]
+            },
+            {
+              "label": "Answer is grounded in the passages",
+              "keywords": [
+                "ground",
+                "context",
+                "cite",
+                "source"
+              ]
+            },
+            {
+              "label": "Fails when retrieval misses or the model ignores context",
+              "keywords": [
+                "miss",
+                "wrong",
+                "irrelevant",
+                "ignore"
+              ]
+            }
+          ],
+          "modelAnswer": "RAG searches a knowledge base for relevant passages and asks the model to answer from them, ideally with citations. It fails when retrieval returns the wrong passages, when documents are stale, or when the model goes beyond the context. Test retrieval and faithfulness separately."
+        },
+        {
+          "id": "ai-3",
+          "level": "medium",
+          "question": "When would you prefer precision over recall?",
+          "keyPoints": [
+            {
+              "label": "Definitions of precision and recall",
+              "keywords": [
+                "false positive",
+                "false negative",
+                "true positive"
+              ]
+            },
+            {
+              "label": "Cost of a false alarm",
+              "keywords": [
+                "cost",
+                "expensive",
+                "alarm"
+              ]
+            },
+            {
+              "label": "Threshold trade-off",
+              "keywords": [
+                "threshold",
+                "trade"
+              ]
+            }
+          ],
+          "modelAnswer": "Precision is the share of flagged items that are right. Recall is the share of real items that are found. Prefer precision when a false positive is costly, such as blocking a legitimate payment. Prefer recall when a miss is costly, such as medical screening. The decision threshold trades one for the other."
+        },
+        {
+          "id": "ai-4",
+          "level": "hard",
+          "question": "What does the attention mechanism in a transformer compute?",
+          "keyPoints": [
+            {
+              "label": "Query, key and value",
+              "keywords": [
+                "query",
+                "key",
+                "value"
+              ]
+            },
+            {
+              "label": "Similarity scores through softmax",
+              "keywords": [
+                "softmax",
+                "dot",
+                "similar",
+                "score"
+              ]
+            },
+            {
+              "label": "Weighted sum giving context-aware tokens",
+              "keywords": [
+                "weight",
+                "context"
+              ]
+            }
+          ],
+          "modelAnswer": "Each token produces a query, a key and a value. The dot product of a query with every key, scaled and passed through softmax, gives weights. The output is the weighted sum of the values, so each token's representation takes in the tokens most relevant to it. Several heads do this in parallel."
+        }
+      ]
+    }
+  ]
+}

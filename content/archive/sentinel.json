@@ -1,0 +1,63 @@
+{
+  "slug": "sentinel", "order": 4, "name": "Sentinel", "category": "Autonomous AI SRE",
+  "summary": "An agent harness that investigates incidents, proposes a fix, waits for a person to approve it, and only closes the incident once the service is verified healthy.",
+  "status": { "label": "Working release", "detail": "93 tests pass on SQLite and PostgreSQL. A public deployment is still to come." },
+  "repoUrl": "https://github.com/rithwik1407/sentinal_ai", "demoUrl": null,
+  "thumbnail": { "src": "/images/project-card-sentinel.svg", "alt": "Illustration of a radar sweep finding an incident signal", "illustrative": true },
+  "screenshots": [
+    { "src": "/images/projects/sentinel-live.webp", "alt": "Sentinel live execution screen waiting for a person to approve a fix" },
+    { "src": "/images/projects/sentinel-incident.webp", "alt": "Sentinel incident detail with ranked root causes and evidence" }
+  ],
+  "overview": "Sentinel investigates production incidents the way an on-call engineer would. It reads metrics and logs through registered tools, ranks root causes with evidence, proposes a remediation and waits for approval before acting.",
+  "problem": "A language model that can act on production is only useful if it can't act on its own judgement alone.",
+  "solution": "The model only proposes the next step. Tested code decides whether that step is allowed, runs it once and records it. Risky actions pause the run until a person approves, and recovery is checked before an incident is marked resolved.",
+  "contribution": "Individual project. Every commit in the public repository comes from the rithwik1407 account.",
+  "team": null,
+  "technologies": [
+    { "name": "Python", "group": "backend" }, { "name": "FastAPI", "group": "backend" }, { "name": "REST APIs", "group": "backend" }, { "name": "Redis", "group": "backend" },
+    { "name": "Gemini API", "group": "ai" }, { "name": "PostgreSQL", "group": "database" }, { "name": "SQLite", "group": "database" },
+    { "name": "React", "group": "frontend" }, { "name": "Prometheus", "group": "backend" }
+  ],
+  "features": [
+    { "title": "Human approval in code", "detail": "Every write tool needs a recorded approval for the exact action and arguments." },
+    { "title": "Tool registry", "detail": "Each tool declares its schema, timeout, permission and risk level. Unknown tools are blocked." },
+    { "title": "Verified recovery", "detail": "An incident closes only after health checks pass several times in a row." },
+    { "title": "Watches a real app", "detail": "It can monitor SquadSync, another project, as well as a built-in simulator with seven failure scenarios." },
+    { "title": "Built-in benchmark", "detail": "20 simulated incidents with known causes, including red herrings." }
+  ],
+  "challenges": [
+    { "title": "Exactly-once fixes", "detail": "Each approved action carries an idempotency key, so a retry returns the stored result instead of acting twice." },
+    { "title": "Pausing for a person", "detail": "State is saved after every step. A run ends at the approval request and can resume in a different process." },
+    { "title": "Slow or failing models", "detail": "Calls have a timeout and fallback models. If those fail, a rule-based playbook finishes the incident." },
+    { "title": "Bounded autonomy", "detail": "Iteration limits, a time budget and repeated-call blocking stop the agent from looping." }
+  ],
+  "architecture": {
+    "nodes": [
+      { "id": "ui", "label": "Dashboard", "kind": "frontend", "tech": "React", "description": "Incidents, live execution, approvals and evaluation results.", "col": 0, "row": 1 },
+      { "id": "api", "label": "FastAPI service", "kind": "backend", "tech": "FastAPI, SSE", "description": "Validates requests, streams live events and records approval decisions.", "col": 1, "row": 1 },
+      { "id": "mon", "label": "Alert monitor", "kind": "backend", "tech": "Python", "description": "Turns threshold breaches into incidents, deduplicated per service.", "col": 1, "row": 0 },
+      { "id": "rt", "label": "Agent runtime", "kind": "ai", "tech": "State machine", "description": "Plans, investigates, diagnoses, asks, fixes, verifies and reports, within strict limits.", "col": 2, "row": 0 },
+      { "id": "plan", "label": "Planner", "kind": "ai", "tech": "Gemini or playbook", "description": "Proposes the next step with function calling, or follows a deterministic playbook offline.", "col": 3, "row": 0 },
+      { "id": "exec", "label": "Executor", "kind": "backend", "tech": "Python", "description": "The only path to a tool. Checks schema, approval, idempotency and timeouts.", "col": 3, "row": 1 },
+      { "id": "gate", "label": "Approval gate", "kind": "backend", "tech": "Python", "description": "Holds risky actions until a person approves the exact tool and arguments.", "col": 2, "row": 2 },
+      { "id": "tools", "label": "Tools and target", "kind": "external", "tech": "SquadSync or simulator", "description": "Registered tools that read health, logs and deploys, and carry out approved fixes.", "col": 4, "row": 1 },
+      { "id": "db", "label": "Database", "kind": "database", "tech": "PostgreSQL or SQLite", "description": "Incident state, tool calls, approvals and timeline events.", "col": 3, "row": 2 }
+    ],
+    "edges": [
+      { "id": "e1", "from": "ui", "to": "api", "label": "REST, SSE" }, { "id": "e2", "from": "mon", "to": "rt", "label": "incident" },
+      { "id": "e3", "from": "api", "to": "rt", "label": "start, resume" }, { "id": "e4", "from": "rt", "to": "plan", "label": "next step?" },
+      { "id": "e5", "from": "rt", "to": "exec", "label": "decision" }, { "id": "e6", "from": "exec", "to": "tools", "label": "tool call" },
+      { "id": "e7", "from": "exec", "to": "gate", "label": "risky action" }, { "id": "e8", "from": "api", "to": "gate", "label": "approve" },
+      { "id": "e9", "from": "gate", "to": "db", "label": "decision log" }, { "id": "e10", "from": "exec", "to": "db", "label": "history" }
+    ],
+    "flows": [
+      { "name": "From alert to verified fix", "steps": [
+        { "title": "Detect", "detail": "The monitor opens an incident when a threshold is crossed.", "edges": ["e2"] },
+        { "title": "Investigate", "detail": "The planner proposes one tool call at a time and the executor runs it.", "edges": ["e4", "e5", "e6"] },
+        { "title": "Ask", "detail": "A risky fix creates an approval request and the run pauses.", "edges": ["e7", "e9"] },
+        { "title": "Approve", "detail": "A person approves in the dashboard and the run resumes.", "edges": ["e1", "e8", "e3"] },
+        { "title": "Fix and verify", "detail": "The fix runs once, then health is polled until it holds.", "edges": ["e5", "e6", "e10"] } ] }
+    ]
+  },
+  "source": "README.md and docs/architecture.md in rithwik1407/sentinal_ai"
+}

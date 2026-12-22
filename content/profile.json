@@ -1,0 +1,75 @@
+{
+  "name": "Akula Rithwik",
+  "headline": "Building intelligent digital experiences.",
+  "roles": [
+    "Software Engineer",
+    "Full-Stack Developer",
+    "AI Enthusiast"
+  ],
+  "location": "India",
+  "availability": "Open to opportunities",
+  "intro": "I'm a software engineer with a CSE-AIML background. I build full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data.",
+  "bio": "Akula Rithwik is a software engineer with a CSE-AIML background who builds full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data. He is based in India and open to opportunities.",
+  "about": [
+    "My background is in Computer Science and Engineering with a specialisation in Artificial Intelligence and Machine Learning (CSE-AIML). I work across software engineering, full-stack development and AI systems.",
+    "My recent projects put a model inside a larger system: a team app whose assistant asks before it acts, a cluster monitor that answers attacks with decoys, a market-intelligence pipeline that cites its sources, and a file system that sorts documents by meaning on the user's own machine."
+  ],
+  "focus": [
+    {
+      "title": "Software engineering",
+      "detail": "Typed APIs, tested services and state that survives a restart."
+    },
+    {
+      "title": "Full-stack development",
+      "detail": "React and Next.js interfaces on Node.js, Express and FastAPI backends."
+    },
+    {
+      "title": "AI systems",
+      "detail": "Agents with tools and guardrails, retrieval-augmented generation and local embeddings."
+    }
+  ],
+  "education": {
+    "field": "Computer Science and Engineering, Artificial Intelligence and Machine Learning (CSE-AIML)",
+    "degree": null,
+    "institution": null,
+    "years": null
+  },
+  "journey": [
+    {
+      "date": "2026-11",
+      "title": "Kubernetes IDS",
+      "detail": "Intrusion detection for a K3s cluster, from captured packets to automatic decoys.",
+      "project": "kubernetes-ids"
+    },
+    {
+      "date": "2026-11",
+      "title": "SquadSync",
+      "detail": "First commit of the squad management app that is now live.",
+      "project": "squadsync"
+    },
+    {
+      "date": "2026-12",
+      "title": "NeuroFS",
+      "detail": "First release of the semantic file system, with a 3D map of the document space.",
+      "project": "neurofs"
+    },
+    {
+      "date": "2026-12",
+      "title": "Morning Pulse AI v2 and v3",
+      "detail": "Retrieval-augmented chat with citations, new scoring and a redesigned interface.",
+      "project": "morning-pulse-ai"
+    }
+  ],
+  "interests": [
+    "Agentic AI",
+    "Retrieval-augmented generation",
+    "Full-stack development",
+    "Cluster security"
+  ],
+  "contact": {
+    "email": "rithwik140705@gmail.com",
+    "github": "https://github.com/rithwik1407",
+    "linkedin": "https://www.linkedin.com/in/rithwik-akula-54509b291"
+  },
+  "resumePdf": null
+}

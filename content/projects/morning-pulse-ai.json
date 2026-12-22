@@ -1,0 +1,305 @@
+{
+  "slug": "morning-pulse-ai",
+  "order": 3,
+  "name": "Morning Pulse AI",
+  "category": "AI market intelligence",
+  "summary": "A daily market-intelligence brief that gathers the news, ranks it, explains what matters and answers follow-up questions with sources.",
+  "status": {
+    "label": "Version 3",
+    "detail": "Runs locally. Persistence and vector search need a MongoDB Atlas cluster."
+  },
+  "repoUrl": "https://github.com/rithwik1407/Mrng_pulse",
+  "demoUrl": null,
+  "thumbnail": {
+    "src": "/images/project-card-morning-pulse.svg",
+    "alt": "Illustration of a rising market signal chart",
+    "illustrative": true
+  },
+  "screenshots": [],
+  "overview": "Morning Pulse AI prepares a daily brief for a chosen professional role. It collects news and community posts, scores them for relevance, and has Gemini explain which stories matter and what to do about them. A chat advisor answers questions over everything collected and cites its sources.",
+  "problem": "Someone following a fast-moving market has to read dozens of sources every morning to find the few stories that affect their role, and a plain chatbot can't say where its claims came from.",
+  "solution": "A pipeline scrapes, cleans and ranks articles for six role profiles, then asks Gemini for a structured report. Every article is also embedded and stored, so chat answers come from retrieved articles of the last 30 days with numbered citations.",
+  "contribution": null,
+  "team": "The repository history shows more than one contributor.",
+  "technologies": [
+    {
+      "name": "Python",
+      "group": "backend"
+    },
+    {
+      "name": "FastAPI",
+      "group": "backend"
+    },
+    {
+      "name": "REST APIs",
+      "group": "backend"
+    },
+    {
+      "name": "Gemini API",
+      "group": "ai"
+    },
+    {
+      "name": "RAG",
+      "group": "ai"
+    },
+    {
+      "name": "MongoDB Atlas Vector Search",
+      "group": "database"
+    },
+    {
+      "name": "React",
+      "group": "frontend"
+    },
+    {
+      "name": "TanStack Start",
+      "group": "frontend"
+    },
+    {
+      "name": "Tailwind CSS",
+      "group": "frontend"
+    }
+  ],
+  "features": [
+    {
+      "title": "Role-specific briefs",
+      "detail": "Six role profiles, each with its own queries, sources, competitors and relevance keywords."
+    },
+    {
+      "title": "Cited chat answers",
+      "detail": "The advisor answers only from retrieved articles and returns the sources it used."
+    },
+    {
+      "title": "Transparent scoring",
+      "detail": "Relevance combines recency, role fit, impact, source credibility and depth into a score out of 100."
+    },
+    {
+      "title": "Live progress",
+      "detail": "Long jobs report real milestones, so the interface shows what the pipeline is doing."
+    },
+    {
+      "title": "Several ways to receive it",
+      "detail": "Dashboard, PDF, scheduled email and WhatsApp delivery."
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Answers that can be checked",
+      "detail": "The first chatbot pasted one report into the prompt. Retrieval over 30 days of articles keeps the prompt small and gives every claim a link."
+    },
+    {
+      "title": "Model quotas",
+      "detail": "When a Gemini model hits its quota, the next configured model is tried and the exhausted one cools down for 15 minutes."
+    },
+    {
+      "title": "Slow scrapes",
+      "detail": "A two-level cache serves the last report at once while a refresh runs in the background, and a lock stops two visitors triggering the same scrape."
+    },
+    {
+      "title": "Untrusted text",
+      "detail": "Scraped posts are treated as data in the prompt, which is a basic guard against prompt injection."
+    }
+  ],
+  "architecture": {
+    "nodes": [
+      {
+        "id": "ui",
+        "label": "React dashboard",
+        "kind": "frontend",
+        "tech": "React, TanStack Start",
+        "description": "Shows the brief, trends, competitor moves and the chat advisor, with live progress for long jobs.",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "api",
+        "label": "FastAPI service",
+        "kind": "backend",
+        "tech": "Python, FastAPI",
+        "description": "Serves reports, chat and progress. Caches reports in memory first, then in MongoDB.",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "scrape",
+        "label": "Scraper and cleaner",
+        "kind": "backend",
+        "tech": "Python",
+        "description": "Collects news feeds and community posts for the selected role and removes noise.",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "rank",
+        "label": "Ranker",
+        "kind": "backend",
+        "tech": "Python",
+        "description": "Scores each article out of 100 on recency, role fit, impact, credibility and depth.",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "analyse",
+        "label": "Gemini analysis",
+        "kind": "ai",
+        "tech": "Gemini API",
+        "description": "Writes the structured report, trends and competitor analysis in JSON mode.",
+        "col": 4,
+        "row": 0
+      },
+      {
+        "id": "rag",
+        "label": "RAG advisor",
+        "kind": "ai",
+        "tech": "Gemini API",
+        "description": "Retrieves the closest articles, re-scores them and asks Gemini to answer only from those sources.",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "id": "embed",
+        "label": "Embeddings",
+        "kind": "ai",
+        "tech": "gemini-embedding-001",
+        "description": "Turns each new article and each question into a 768-dimension vector.",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "db",
+        "label": "MongoDB Atlas",
+        "kind": "database",
+        "tech": "Atlas Vector Search",
+        "description": "Stores reports, history and article vectors, with role and date filters inside the vector query.",
+        "col": 4,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "ui",
+        "to": "api",
+        "label": "REST"
+      },
+      {
+        "id": "e2",
+        "from": "api",
+        "to": "scrape",
+        "label": "run pipeline"
+      },
+      {
+        "id": "e3",
+        "from": "scrape",
+        "to": "rank",
+        "label": "articles"
+      },
+      {
+        "id": "e4",
+        "from": "rank",
+        "to": "analyse",
+        "label": "top stories"
+      },
+      {
+        "id": "e5",
+        "from": "analyse",
+        "to": "db",
+        "label": "report"
+      },
+      {
+        "id": "e6",
+        "from": "rank",
+        "to": "embed",
+        "label": "new articles"
+      },
+      {
+        "id": "e7",
+        "from": "embed",
+        "to": "db",
+        "label": "vectors"
+      },
+      {
+        "id": "e8",
+        "from": "api",
+        "to": "rag",
+        "label": "question"
+      },
+      {
+        "id": "e9",
+        "from": "rag",
+        "to": "db",
+        "label": "vector search"
+      }
+    ],
+    "flows": [
+      {
+        "name": "Daily brief",
+        "steps": [
+          {
+            "title": "Request a brief",
+            "detail": "The dashboard asks the API for a role's report. A cached report is returned at once.",
+            "edges": [
+              "e1"
+            ]
+          },
+          {
+            "title": "Collect",
+            "detail": "The pipeline scrapes and cleans articles for that role.",
+            "edges": [
+              "e2"
+            ]
+          },
+          {
+            "title": "Rank",
+            "detail": "Articles are scored and off-topic ones dropped.",
+            "edges": [
+              "e3"
+            ]
+          },
+          {
+            "title": "Analyse",
+            "detail": "Gemini turns the top stories into a structured report, which is stored.",
+            "edges": [
+              "e4",
+              "e5"
+            ]
+          },
+          {
+            "title": "Index",
+            "detail": "New articles are embedded once and added to the vector index.",
+            "edges": [
+              "e6",
+              "e7"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Chat question",
+        "steps": [
+          {
+            "title": "Ask",
+            "detail": "The visitor's question reaches the API.",
+            "edges": [
+              "e1"
+            ]
+          },
+          {
+            "title": "Hand to the advisor",
+            "detail": "Short follow-ups are combined with the previous question.",
+            "edges": [
+              "e8"
+            ]
+          },
+          {
+            "title": "Retrieve and answer",
+            "detail": "Vector search returns the closest recent articles. The answer cites only those.",
+            "edges": [
+              "e9"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "source": "README.md and docs/INTERVIEW_NOTES.md in rithwik1407/Mrng_pulse"
+}
