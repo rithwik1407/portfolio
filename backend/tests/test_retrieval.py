@@ -58,11 +58,12 @@ def test_unrelated_question_finds_nothing(retriever):
 def postgres():
     if not POSTGRES_URL:
         pytest.skip("set TEST_POSTGRES_URL to run against PostgreSQL with pgvector")
-    engine = create_db_engine(POSTGRES_URL.replace("postgresql://", "postgresql+psycopg://"))
+    url = POSTGRES_URL.replace("postgresql://", "postgresql+psycopg://")
+    engine = create_db_engine(url)
     Base.metadata.drop_all(engine)
     with engine.begin() as c:
         c.exec_driver_sql("DROP TABLE IF EXISTS alembic_version")
-    migrate(str(engine.url))
+    migrate(url)  # not str(engine.url), which masks the password
     yield create_session_factory(engine)
     engine.dispose()
 
