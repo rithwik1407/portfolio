@@ -11,6 +11,7 @@ export const metadata = pageMetadata("Experience", `Experience and volunteering 
 const GROUPS: { kind: Experience["kind"]; title: string }[] = [
   { kind: "job", title: "Professional experience" },
   { kind: "internship", title: "Internships" },
+  { kind: "placement", title: "Placement" },
   { kind: "volunteer", title: "Volunteering" },
 ];
 
@@ -21,7 +22,7 @@ export default function ExperiencePage() {
     <>
       <PageHeader title="Experience">
         <p>
-          My projects are the best record of what I can build. This is what I do alongside them.{" "}
+          My projects are the best record of what I can build. Next to them are my placement and the volunteering I do at college.{" "}
           <Link href="/projects" className="link">See the projects</Link>
         </p>
       </PageHeader>

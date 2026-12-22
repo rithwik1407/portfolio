@@ -176,7 +176,7 @@ class Experience(Model):
     id: str
     role: str
     organization: str
-    kind: Literal["job", "internship", "volunteer"]
+    kind: Literal["job", "internship", "placement", "volunteer"]
     start: str | None
     end: str | None
     location: str | None = None

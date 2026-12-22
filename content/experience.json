@@ -1,6 +1,17 @@
 {
   "experiences": [
     {
+      "id": "bristol-myers-squibb",
+      "role": "Associate Software Engineer",
+      "organization": "Bristol Myers Squibb (BMS)",
+      "kind": "placement",
+      "start": null,
+      "end": null,
+      "location": null,
+      "summary": "Selected for the role through placement while studying at VNR VJIET.",
+      "highlights": []
+    },
+    {
       "id": "krithomedh",
       "role": "Student coordinator",
       "organization": "Krithomedh Technical Student Club",

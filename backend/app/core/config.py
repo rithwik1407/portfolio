@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     content_dir: Path = BACKEND_DIR.parent / "content"
 
     # SQLite needs no setup. Production uses PostgreSQL with pgvector.
-    database_url: str = f"sqlite:///{BACKEND_DIR / 'devverse.db'}"
+    database_url: str = f"sqlite:///{BACKEND_DIR / 'bitfolio.db'}"
 
     cors_origins: str = "http://localhost:3000"
     # A header the platform always overwrites with the visitor's address (Render: CF-Connecting-IP).

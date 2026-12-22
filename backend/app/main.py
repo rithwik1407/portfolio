@@ -26,7 +26,7 @@ from app.llm.gemini import GeminiEmbedder, GeminiLLM
 from app.portfolio.loader import load_portfolio
 from app.portfolio.repository import embed_missing, sync_portfolio
 
-log = logging.getLogger("devverse")
+log = logging.getLogger("bitfolio")
 MAX_BODY_BYTES = 32_768
 
 
@@ -75,7 +75,7 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None, embedde
         engine.dispose()
 
     app = FastAPI(
-        title="DevVerse API",
+        title="Bitfolio API",
         version="1.0.0",
         lifespan=lifespan,
         docs_url=None if settings.is_production else "/docs",

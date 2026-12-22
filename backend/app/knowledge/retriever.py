@@ -11,7 +11,7 @@ from app.db.session import SessionFactory
 from app.knowledge.chunks import Chunk
 from app.knowledge.lexical import LexicalIndex
 
-log = logging.getLogger("devverse.retrieval")
+log = logging.getLogger("bitfolio.retrieval")
 RRF_K = 60
 MAX_VECTOR_DISTANCE = 0.55  # cosine distance; further away than this is treated as unrelated
 

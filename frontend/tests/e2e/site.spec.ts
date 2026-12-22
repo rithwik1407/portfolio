@@ -92,6 +92,8 @@ test("résumé downloads and the education matches it", async ({ page, request }
   const href = await link.getAttribute("href");
   const file = await request.get(href!);
   expect(file.headers()["content-type"]).toBe("application/pdf");
+  await page.goto("/experience");
+  await expect(page.getByRole("heading", { name: "Associate Software Engineer, Bristol Myers Squibb (BMS)" })).toBeVisible();
   await page.goto("/about");
   await expect(page.getByText("VNR VJIET, Hyderabad, 2023 to present, GPA 9.00")).toBeVisible();
 });
@@ -224,7 +226,7 @@ test("assistant answers with sources, remembers the project and shows its steps"
 test("floating assistant opens on any page and closes with Escape", async ({ page }) => {
   await page.goto("/about");
   await page.getByRole("button", { name: /ask/i }).click();
-  const dialog = page.getByRole("dialog", { name: "DevVerse Intelligence" });
+  const dialog = page.getByRole("dialog", { name: "Bitfolio Intelligence" });
   await dialog.getByRole("button", { name: "Summarise his technical achievements" }).click();
   await expect(dialog.getByText("Krithothon 4.0", { exact: false }).first()).toBeVisible();
   await page.keyboard.press("Escape");

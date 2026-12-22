@@ -1,4 +1,4 @@
-# DevVerse
+# Bitfolio
 
 A developer portfolio with an interactive 3D hero, explorable project architectures and an AI assistant that answers
 from verified portfolio data, shows its sources and says so when a fact is missing.

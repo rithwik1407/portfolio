@@ -10,7 +10,7 @@ from app.core.config import Settings
 from app.db.models import EMBEDDING_DIMENSIONS
 from app.llm.base import LLMError, ToolCall
 
-log = logging.getLogger("devverse.gemini")
+log = logging.getLogger("bitfolio.gemini")
 
 
 def _client(settings: Settings) -> genai.Client:

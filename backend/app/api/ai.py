@@ -12,7 +12,7 @@ from app.db.models import ChatSessionRow, InterviewSessionRow, now
 from app.interview.service import choose_questions, judge
 from app.portfolio.schema import InterviewQuestion, InterviewTopic
 
-log = logging.getLogger("devverse.api")
+log = logging.getLogger("bitfolio.api")
 router = APIRouter(prefix="/api/ai", tags=["assistant"])
 
 

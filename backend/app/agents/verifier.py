@@ -42,7 +42,7 @@ NEUTRAL = {
     "apis",
     "rithwik",
     "akula",
-    "devverse",
+    "bitfolio",
     "the",
     "he",
     "his",

@@ -123,7 +123,11 @@ def plan_achievement(question: str, _projects: list[str], _pf: Portfolio) -> lis
 def plan_resume(question: str, _projects: list[str], _pf: Portfolio) -> list[ToolCall]:
     if re.search(r"\bvolunteer\w*|\bclubs?\b|\bextra-?curricular", question, re.I):
         return [ToolCall("get_experience", {"kind": "volunteering"})]
-    if re.search(r"\bexperience\b|\bintern\w*|\bemployers?\b|\bwork(ed|s|ing)?\b|\bjob\b|\bcompany\b", question, re.I):
+    if re.search(
+        r"\bexperience\b|\bintern\w*|\bemployers?\b|\bwork(ed|s|ing)?\b|\bjob\b|\bcompany\b|\bplaced\b|\bplacements?\b|\bbms\b|\bbristol\b",
+        question,
+        re.I,
+    ):
         return [ToolCall("get_experience", {"kind": "work"})]
     return [ToolCall("get_resume")]
 

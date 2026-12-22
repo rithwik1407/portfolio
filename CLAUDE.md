@@ -1,4 +1,4 @@
-# DevVerse
+# Bitfolio
 
 Portfolio of Akula Rithwik with an interactive 3D hero and a multi-agent assistant that answers from verified data.
 Read `PROJECT_STATUS.md` before starting, and update it after every milestone.

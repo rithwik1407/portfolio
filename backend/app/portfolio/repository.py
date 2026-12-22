@@ -12,7 +12,7 @@ from app.knowledge.retriever import Embedder
 from app.portfolio.loader import content_hash
 from app.portfolio.schema import Portfolio
 
-log = logging.getLogger("devverse.portfolio")
+log = logging.getLogger("bitfolio.portfolio")
 
 
 def _json(model) -> dict:

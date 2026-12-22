@@ -15,7 +15,7 @@ export function Logo() {
         <circle cx="16" cy="16" r="6.5" fill="var(--violet)" />
         <ellipse cx="16" cy="16" rx="14" ry="5.4" stroke="var(--cyan)" strokeWidth="2" transform="rotate(-28 16 16)" />
       </svg>
-      DevVerse
+      Bitfolio
     </span>
   );
 }
@@ -71,7 +71,7 @@ export function Nav({ resumeHref, resumeIsFile }: { resumeHref: string; resumeIs
     <header className="no-print fixed inset-x-0 top-0 z-50 pt-3 md:pt-5">
       <div className={`shell rounded-full border px-3 py-2 transition-[background-color,border-color,backdrop-filter] duration-300 lg:pl-5 ${scrolled || open ? "glass" : "border-transparent"}`}>
         <div className="flex items-center justify-between">
-          <Link href="/" aria-label="DevVerse home" className="rounded-full px-2 py-1"><Logo /></Link>
+          <Link href="/" aria-label="Bitfolio home" className="rounded-full px-2 py-1"><Logo /></Link>
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-0.5 text-[0.95rem]">
               {navigation.map(({ href, label }) => (

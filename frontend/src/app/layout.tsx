@@ -16,11 +16,11 @@ const title = `${profile.name}, ${profile.roles[0]}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: `${title} | DevVerse`, template: `%s | ${profile.name}` },
+  title: { default: `${title} | Bitfolio`, template: `%s | ${profile.name}` },
   description: profile.bio,
   alternates: { canonical: "/" },
   authors: [{ name: profile.name, url: siteUrl }],
-  openGraph: { title, description: profile.bio, url: "/", siteName: "DevVerse", type: "website", locale: "en" },
+  openGraph: { title, description: profile.bio, url: "/", siteName: "Bitfolio", type: "website", locale: "en" },
   twitter: { card: "summary_large_image", title, description: profile.bio },
 };
 export const viewport: Viewport = { themeColor: "#08090d", colorScheme: "dark light" };

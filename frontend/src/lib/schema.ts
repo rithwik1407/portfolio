@@ -89,7 +89,7 @@ export const achievementsSchema = z.strictObject({
 export const experienceSchema = z.strictObject({
   experiences: z.array(
     z.strictObject({
-      id: z.string(), role: z.string(), organization: z.string(), kind: z.enum(["job", "internship", "volunteer"]),
+      id: z.string(), role: z.string(), organization: z.string(), kind: z.enum(["job", "internship", "placement", "volunteer"]),
       start: z.string().nullable(), end: z.string().nullable(), location: z.string().nullable().optional(),
       summary: z.string(), highlights: z.array(z.string()).optional(),
     }),

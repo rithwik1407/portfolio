@@ -7,7 +7,7 @@ export type Message = {
   id: number; role: "user" | "assistant"; text: string; sources: Source[]; steps: Step[]; result?: Final;
   interview?: { topicId: string; questionId: string } | null; error?: string;
 };
-const KEY = "devverse-chat";
+const KEY = "bitfolio-chat";
 const stored = {
   get: () => { try { return sessionStorage.getItem(KEY); } catch { return null; } },
   set: (id: string | null) => { try { if (id) sessionStorage.setItem(KEY, id); else sessionStorage.removeItem(KEY); } catch {} },

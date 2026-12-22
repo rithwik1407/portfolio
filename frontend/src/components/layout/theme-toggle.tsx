@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 type Theme = "dark" | "light";
-const EVENT = "devverse-theme";
+const EVENT = "bitfolio-theme";
 const read = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 const subscribe = (notify: () => void) => {
   addEventListener(EVENT, notify);

@@ -28,7 +28,7 @@ from app.knowledge.chunks import Chunk
 from app.llm.base import LLMError, MeteredLLM, ToolCall
 from app.portfolio.schema import Portfolio
 
-log = logging.getLogger("devverse.agents")
+log = logging.getLogger("bitfolio.agents")
 HANDOFF_TOOL = {
     "name": "hand_off",
     "description": "Pass the question to another agent when it is outside your responsibility.",

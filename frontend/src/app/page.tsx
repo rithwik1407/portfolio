@@ -51,7 +51,7 @@ export default function Home() {
           <div>
             <h2 id="studio-title" className="text-section">Ask my portfolio</h2>
             <p className="mt-5 max-w-[50ch] text-lg text-muted">
-              DevVerse Intelligence is a small team of agents that answers from verified portfolio data and shows its sources.
+              Bitfolio Intelligence is a small team of agents that answers from verified portfolio data and shows its sources.
               You can also trace a project&apos;s architecture or practise an interview.
             </p>
             <ButtonLink href="/ai-studio" className="mt-8">Open AI Studio</ButtonLink>

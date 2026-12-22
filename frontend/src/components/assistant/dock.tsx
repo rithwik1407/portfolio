@@ -36,14 +36,14 @@ export function AssistantDock() {
       </button>
       <dialog
         ref={dialog}
-        aria-label="DevVerse Intelligence"
+        aria-label="Bitfolio Intelligence"
         onClose={() => setOpenOn(null)}
         onClick={(e) => { if (e.target === e.currentTarget) setOpenOn(null); }}
         className="fixed inset-auto right-0 bottom-0 m-0 h-[min(44rem,92dvh)] w-full max-w-none overflow-clip rounded-t-3xl border border-line bg-surface text-text backdrop:bg-black/50 md:right-7 md:bottom-7 md:w-[30rem] md:rounded-3xl"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-line py-3 pr-3 pl-6">
-            <h2 className="text-xl">DevVerse Intelligence</h2>
+            <h2 className="text-xl">Bitfolio Intelligence</h2>
             <button type="button" aria-label="Close" onClick={() => setOpenOn(null)} className="grid size-10 place-items-center rounded-full hover:bg-elevated">
               <svg viewBox="0 0 24 24" className="size-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>

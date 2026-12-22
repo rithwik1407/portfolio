@@ -1,12 +1,13 @@
 # Render Blueprint for the API. The site itself deploys to Vercel (see docs/DEPLOYMENT.md).
 services:
   - type: web
-    name: devverse-api
+    name: bitfolio-api
     runtime: python
     plan: free
+    region: singapore
     buildCommand: pip install -r backend/requirements.txt
     startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-server-header
-    healthCheckPath: /ready
+    healthCheckPath: /health # not /ready, which would keep a sleeping free database awake
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.8"

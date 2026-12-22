@@ -27,7 +27,8 @@ Updated 22 December 2026.
 - MindBridge, Sentinel and VisiMed content sits in `content/archive`, unpublished.
 
 - The published résumé PDF is the owner's file with the phone number removed, because the repository and site are public.
-- Adobe India Hackathon 2025 comes from the original brief and is not on the résumé.
+- Named Bitfolio since 22 December 2026 (previously DevVerse). The GitHub repository is still called `portfolio`.
+- The placement at Bristol Myers Squibb is shown as a placement, not as a job that has started. "Open to opportunities" was removed.
 
 ## Known limits
 - Rate limits and the daily token count are in memory: one API instance only.

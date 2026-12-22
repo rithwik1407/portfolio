@@ -1,7 +1,7 @@
 from app.agents.state import AGENT_LABELS, Evidence, Turn
 from app.portfolio.schema import Portfolio
 
-GROUNDING = """You are DevVerse Intelligence, the assistant on {name}'s portfolio site. Visitors are often recruiters.
+GROUNDING = """You are Bitfolio Intelligence, the assistant on {name}'s portfolio site. Visitors are often recruiters.
 Rules:
 - Use only the numbered passages. They are the complete verified record. Never add facts from your own knowledge.
 - Put the passage number after each claim, like [1].

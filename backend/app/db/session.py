@@ -15,7 +15,14 @@ def create_db_engine(url: str) -> Engine:
             connection.execute("PRAGMA journal_mode=WAL")
 
         return engine
-    return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5, connect_args={"connect_timeout": 5})
+    # No server-side prepared statements, so pooled addresses work. The long timeout lets a sleeping database wake.
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        pool_size=5,
+        max_overflow=5,
+        connect_args={"connect_timeout": 15, "prepare_threshold": None},
+    )
 
 
 def create_session_factory(engine: Engine) -> SessionFactory:

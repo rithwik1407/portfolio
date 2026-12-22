@@ -7,11 +7,11 @@
     "AI Enthusiast"
   ],
   "location": "India",
-  "availability": "Open to opportunities",
-  "intro": "I'm a computer science student at VNR VJIET and a software engineer with a CSE-AIML background. I build full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data.",
-  "bio": "Akula Rithwik is a B.Tech Computer Science and Engineering student at VNR VJIET, Hyderabad, with a CSE-AIML background. He builds full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data. He is based in India and open to opportunities.",
+  "availability": "Placed at Bristol Myers Squibb as Associate Software Engineer",
+  "intro": "I'm a CSE-AIML student at VNR VJIET, placed at Bristol Myers Squibb (BMS) as an Associate Software Engineer. I build full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data.",
+  "bio": "Akula Rithwik is a B.Tech CSE-AIML student at VNR VJIET, Hyderabad, and has been placed at Bristol Myers Squibb (BMS) as an Associate Software Engineer. He builds full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data. He is based in India.",
   "about": [
-    "My background is in Computer Science and Engineering with a specialisation in Artificial Intelligence and Machine Learning (CSE-AIML). I work across software engineering, full-stack development and AI systems.",
+    "I'm studying for a Bachelor of Technology in CSE-AIML (Computer Science and Engineering with Artificial Intelligence and Machine Learning) at VNR VJIET. I've been placed at Bristol Myers Squibb as an Associate Software Engineer.",
     "My recent projects put a model inside a larger system: a team app whose assistant asks before it acts, a cluster monitor that answers attacks with decoys, a market-intelligence pipeline that cites its sources, and a file system that sorts documents by meaning on the user's own machine."
   ],
   "focus": [
@@ -29,7 +29,7 @@
     }
   ],
   "education": {
-    "field": "Computer Science and Engineering, Artificial Intelligence and Machine Learning (CSE-AIML)",
+    "field": "CSE-AIML (Computer Science and Engineering, Artificial Intelligence and Machine Learning)",
     "degree": "Bachelor of Technology",
     "institution": "VNR VJIET, Hyderabad",
     "years": "2023 to present",

@@ -8,6 +8,6 @@ export const pageMetadata = (title: string, description: string, path: string): 
   title,
   description,
   alternates: { canonical: path },
-  openGraph: { title, description, url: path, type: "website", siteName: "DevVerse", images },
+  openGraph: { title, description, url: path, type: "website", siteName: "Bitfolio", images },
   twitter: { card: "summary_large_image", title, description, images },
 });

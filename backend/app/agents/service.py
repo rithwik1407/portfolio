@@ -20,7 +20,7 @@ from app.knowledge.retriever import Retriever
 from app.llm.base import LLM, Budget, DailyBudget, MeteredLLM
 from app.portfolio.schema import Portfolio
 
-log = logging.getLogger("devverse.assistant")
+log = logging.getLogger("bitfolio.assistant")
 HISTORY_TURNS = 8
 
 

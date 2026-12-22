@@ -33,16 +33,23 @@ async def test_missing_information_is_admitted(make_assistant):
     final, _, _ = await collect(make_assistant(), "What technologies does Blank Demo use?")
     assert "has not been added" in final["answer"]
     final, _, _ = await collect(make_assistant(), "Has he worked at Google?")
-    assert "No jobs or internships are listed" in final["answer"]
+    assert "No past jobs or internships are listed" in final["answer"]
 
 
 async def test_job_volunteering_and_certificate_questions_stay_apart(make_assistant):
     job, _, _ = await collect(make_assistant(), "Has he worked at Google?")
     club, _, _ = await collect(make_assistant(), "Any volunteer work?")
     course, _, _ = await collect(make_assistant(), "What certifications does he have?")
-    assert "No jobs or internships" in job["answer"] and "Krithomedh" not in job["answer"]
-    assert "Krithomedh" in club["answer"] and "No jobs" not in club["answer"]
+    assert "No past jobs or internships" in job["answer"] and "Krithomedh" not in job["answer"]
+    assert "Krithomedh" in club["answer"] and "No past jobs" not in club["answer"]
     assert "Coursera" in course["answer"] and "Krithothon" not in course["answer"]
+
+
+async def test_placement_is_not_presented_as_a_past_job(make_assistant):
+    for question in ("Where is he placed?", "What is his current job?", "Tell me about BMS"):
+        final, _, _ = await collect(make_assistant(), question)
+        assert "has been placed at Bristol Myers Squibb" in final["answer"], question
+        assert "No past jobs" in final["answer"]
 
 
 async def test_unlisted_technology_is_denied(make_assistant):

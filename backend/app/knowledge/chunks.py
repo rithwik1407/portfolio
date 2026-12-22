@@ -199,12 +199,23 @@ def build_chunks(pf: Portfolio) -> list[Chunk]:
             "experience",
             "none",
             "Professional experience",
-            f"No jobs or internships are listed for {first} in this portfolio. The projects show the work available so far.",
+            f"No past jobs or internships are listed for {first} in this portfolio. The projects show the work available so far.",
             "/experience",
             "Résumé",
             missing=True,
         )
     for x in pf.experiences:
+        if x.kind == "placement":
+            timing = f"Start: {x.start}." if x.start else "The start date has not been added."
+            add(
+                "experience",
+                x.id,
+                f"Placement at {x.organization}",
+                f"{first} has been placed at {x.organization} as {x.role}. {x.summary} {timing}",
+                "/experience",
+                "Supplied by the owner",
+            )
+            continue
         kind = "volunteer experience" if x.kind == "volunteer" else x.kind
         when = f", {x.start} to {x.end or 'present'}" if x.start else ""
         add(

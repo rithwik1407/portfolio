@@ -15,7 +15,7 @@ jobs:
     services:
       postgres:
         image: pgvector/pgvector:pg16
-        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: devverse_test }
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: bitfolio_test }
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     defaults: { run: { working-directory: backend } }
@@ -26,7 +26,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests && ruff format --check app tests
       - run: python -m pytest -q
-        env: { TEST_POSTGRES_URL: "postgresql://postgres:postgres@localhost:5432/devverse_test" }
+        env: { TEST_POSTGRES_URL: "postgresql://postgres:postgres@localhost:5432/bitfolio_test" }
 
   frontend:
     runs-on: ubuntu-latest
