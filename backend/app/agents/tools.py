@@ -45,6 +45,14 @@ class TechnologyInput(BaseModel):
     technology: str = Field(min_length=1, max_length=60)
 
 
+class AchievementInput(BaseModel):
+    kind: Literal["awards", "certifications", "all"] = "all"
+
+
+class ExperienceInput(BaseModel):
+    kind: Literal["work", "volunteering", "all"] = "all"
+
+
 class SkillsInput(BaseModel):
     categories: list[Literal["programming", "frontend", "backend", "databases", "ai-ml", "engineering"]] = Field(
         default_factory=list, description="Leave empty for every category"
@@ -92,9 +100,9 @@ class Toolbox:
             ),
             Tool(
                 "get_achievements",
-                "Read awards and accomplishments.",
-                NoInput,
-                lambda _: self.retriever.with_prefix("achievement:"),
+                "Read awards, certifications or both.",
+                AchievementInput,
+                self._achievements,
             ),
             Tool(
                 "get_resume",
@@ -104,9 +112,9 @@ class Toolbox:
             ),
             Tool(
                 "get_experience",
-                "Read professional experience and internships.",
-                NoInput,
-                lambda _: self.retriever.with_prefix("experience:"),
+                "Read jobs and internships, volunteering or both.",
+                ExperienceInput,
+                self._experience,
             ),
         ]
         self._tools = {t.name: t for t in tools}
@@ -198,6 +206,19 @@ class Toolbox:
                 missing=True,
             )
         ]
+
+    def _achievements(self, args: AchievementInput) -> list[Chunk]:
+        found = self.retriever.with_prefix("achievement:")
+        if args.kind == "all":
+            return found
+        return [c for c in found if (c.id == "achievement:certifications") == (args.kind == "certifications")]
+
+    def _experience(self, args: ExperienceInput) -> list[Chunk]:
+        volunteering = {f"experience:{x.id}" for x in self.pf.experiences if x.kind == "volunteer"}
+        found = self.retriever.with_prefix("experience:")
+        if args.kind == "all":
+            return found
+        return [c for c in found if (c.id in volunteering) == (args.kind == "volunteering")]
 
     def _resume(self, _: BaseModel) -> list[Chunk]:
         return [

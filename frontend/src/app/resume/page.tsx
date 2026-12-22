@@ -1,6 +1,5 @@
 import { PrintButton } from "@/components/ui/print-button";
-import { Placeholder } from "@/components/ui/placeholder";
-import { achievements, experiences, isDocumented, profile, projects, skillCategories } from "@/lib/content";
+import { achievements, certifications, degreeLine, experiences, isDocumented, profile, projects, skillCategories } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { formatMonth } from "@/lib/site";
 
@@ -10,7 +9,7 @@ const heading = "mt-9 mb-3 border-b border-line pb-1.5 text-xl";
 
 export default function Resume() {
   const { email, github, linkedin } = profile.contact;
-  const education = [profile.education.degree, profile.education.institution, profile.education.years].filter(Boolean);
+  const { degree, field, earlier } = profile.education;
   return (
     <div className="shell max-w-3xl pt-32 text-base print:pt-0">
       <div className="flex flex-wrap items-start justify-between gap-5">
@@ -27,14 +26,14 @@ export default function Resume() {
       </p>
       <p className="mt-5">{profile.intro}</p>
       <h2 className={heading}>Education</h2>
-      <p>{profile.education.field}</p>
-      {education.length > 0 && <p className="text-muted">{education.join(", ")}</p>}
-      {education.length === 0 && <div className="no-print mt-3"><Placeholder>degree, institution and years.</Placeholder></div>}
+      <p>{degree ? `${degree}, ${field}` : field}</p>
+      {degreeLine && <p className="text-muted">{degreeLine}</p>}
+      {earlier.map((s) => <p key={s.level} className="mt-2">{s.level}: <span className="text-muted">{s.institution}, {s.years}, {s.grade}</span></p>)}
       {experiences.length > 0 && (
         <>
           <h2 className={heading}>Experience</h2>
           {experiences.map((x) => (
-            <div key={x.id} className="mb-4"><h3 className="font-sans font-semibold">{x.role}, {x.organization}</h3><p className="text-muted">{formatMonth(x.start)} to {x.end ? formatMonth(x.end) : "now"}</p><p>{x.summary}</p></div>
+            <div key={x.id} className="mb-4"><h3 className="font-sans font-semibold">{x.role}, {x.organization}</h3>{x.start && <p className="text-muted">{formatMonth(x.start)} to {x.end ? formatMonth(x.end) : "now"}</p>}<p>{x.summary}</p></div>
           ))}
         </>
       )}
@@ -53,6 +52,8 @@ export default function Resume() {
       </dl>
       <h2 className={heading}>Achievements</h2>
       <ul>{achievements.map((a) => <li key={a.id}>{a.title}: {a.result}{a.date && !a.title.includes(a.date) ? ` (${formatMonth(a.date)})` : ""}</li>)}</ul>
+      <h2 className={heading}>Certifications</h2>
+      <ul>{certifications.map((c) => <li key={c.name}>{c.name}, {c.issuer}{c.status && ` (${c.status.toLowerCase()})`}</li>)}</ul>
     </div>
   );
 }

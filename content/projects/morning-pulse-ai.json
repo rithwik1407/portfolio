@@ -19,7 +19,7 @@
   "overview": "Morning Pulse AI prepares a daily brief for a chosen professional role. It collects news and community posts, scores them for relevance, and has Gemini explain which stories matter and what to do about them. A chat advisor answers questions over everything collected and cites its sources.",
   "problem": "Someone following a fast-moving market has to read dozens of sources every morning to find the few stories that affect their role, and a plain chatbot can't say where its claims came from.",
   "solution": "A pipeline scrapes, cleans and ranks articles for six role profiles, then asks Gemini for a structured report. Every article is also embedded and stored, so chat answers come from retrieved articles of the last 30 days with numbered citations.",
-  "contribution": null,
+  "contribution": "Developed the full-stack platform: the retrieval chatbot over MongoDB vector search, the pipeline that gathers, cleans and ranks news from several live sources, and the automated PDF reports, email delivery and caching.",
   "team": "The repository history shows more than one contributor.",
   "technologies": [
     {
@@ -301,5 +301,5 @@
       }
     ]
   },
-  "source": "README.md and docs/INTERVIEW_NOTES.md in rithwik1407/Mrng_pulse"
+  "source": "README.md and docs/INTERVIEW_NOTES.md in rithwik1407/Mrng_pulse, and résumé"
 }

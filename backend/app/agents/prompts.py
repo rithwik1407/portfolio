@@ -19,8 +19,8 @@ Agents:
 - profile: background, education, interests, location, contact
 - project: anything about a specific project, or which project shows something
 - skills: technologies and skill areas, comparisons between them
-- achievement: hackathons, awards, coding achievements
-- resume: career summary, jobs, internships, suitability for a role
+- achievement: hackathons, awards, coding achievements, certifications
+- resume: career summary, jobs, internships, volunteering, suitability for a role
 - interview: the visitor wants a practice interview question
 
 Project slugs: {slugs}"""

@@ -17,7 +17,7 @@ export const profile = profileSchema.parse(profileJson);
 export const projects = [squadsync, kubernetesIds, morningPulse, neurofs]
   .map((p) => projectSchema.parse(p))
   .sort((a, b) => a.order - b.order);
-export const achievements = achievementsSchema.parse(achievementsJson).achievements;
+export const { achievements, certifications } = achievementsSchema.parse(achievementsJson);
 export const experiences = experienceSchema.parse(experienceJson).experiences;
 export const interviewTopics = interviewJson.topics.map(({ id, name }) => ({ id, name }));
 
@@ -34,6 +34,9 @@ export const skillCategories = skillsSchema.parse(skillsJson).categories.map((ca
       .map(({ slug, name: title }) => ({ slug, name: title })),
   })),
 }));
+
+/** One line for the main degree, without the parts that are missing. */
+export const degreeLine = [profile.education.institution, profile.education.years, profile.education.grade].filter(Boolean).join(", ");
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 export const firstName = profile.name.split(" ").at(-1) ?? profile.name;

@@ -86,6 +86,16 @@ test("project links point to the live app and the source code", async ({ page })
   await expect(page.locator("article")).toHaveCount(4);
 });
 
+test("résumé downloads and the education matches it", async ({ page, request }) => {
+  await page.goto("/");
+  const link = page.locator("main").getByRole("link", { name: "Download résumé" });
+  const href = await link.getAttribute("href");
+  const file = await request.get(href!);
+  expect(file.headers()["content-type"]).toBe("application/pdf");
+  await page.goto("/about");
+  await expect(page.getByText("VNR VJIET, Hyderabad, 2023 to present, GPA 9.00")).toBeVisible();
+});
+
 test("theme choice survives a reload", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Switch to light theme" }).click();

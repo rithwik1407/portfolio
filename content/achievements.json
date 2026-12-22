@@ -1,7 +1,52 @@
 {
   "achievements": [
-    { "id": "adobe-india-hackathon-2025", "title": "Adobe India Hackathon 2025", "result": "Finalist", "category": "Hackathon", "date": "2025", "description": null, "evidenceUrl": null },
-    { "id": "krithothon-4", "title": "Krithothon 4.0", "result": "Winner", "category": "Hackathon", "date": null, "description": null, "evidenceUrl": null },
-    { "id": "top-100-coders", "title": "Top 100 Coders", "result": "Data structures and algorithms (DSA) achievement", "category": "Coding", "date": null, "description": null, "evidenceUrl": null }
+    {
+      "id": "krithothon-4",
+      "title": "Krithothon 4.0",
+      "result": "Winner",
+      "category": "Hackathon",
+      "date": null,
+      "description": "First place in the hackathon conducted by VNR VJIET.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "codenyx",
+      "title": "CodeNyx Hackathon",
+      "result": "Second place",
+      "category": "Hackathon",
+      "date": null,
+      "description": "Conducted by CVR College of Engineering.",
+      "evidenceUrl": null
+    },
+    {
+      "id": "adobe-india-hackathon-2025",
+      "title": "Adobe India Hackathon 2025",
+      "result": "Finalist",
+      "category": "Hackathon",
+      "date": "2025",
+      "description": null,
+      "evidenceUrl": null
+    },
+    {
+      "id": "top-100-coders",
+      "title": "Top 100 Coders",
+      "result": "Ranked 35th",
+      "category": "Coding",
+      "date": null,
+      "description": "A competitive data structures and algorithms (DSA) round at VNR VJIET.",
+      "evidenceUrl": null
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Machine Learning Specialization",
+      "issuer": "Stanford University on Coursera",
+      "status": "In progress"
+    },
+    {
+      "name": "Python",
+      "issuer": "Infosys Springboard",
+      "status": null
+    }
   ]
 }

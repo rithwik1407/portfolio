@@ -10,14 +10,12 @@ Updated 22 December 2026.
 - [x] 5. Multi-agent assistant, interview simulator and AI Studio
 - [x] 6. Audit, automated tests, CI and deployment files
 - [x] 7. Portfolio limited to SquadSync, Kubernetes IDS, Morning Pulse AI and NeuroFS
-- [ ] 8. First deployment and the live checks in docs/TEST_REPORT.md
+- [x] 8. Résumé facts: education, certifications, volunteering, achievements and the PDF download
+- [ ] 9. First deployment and the live checks in docs/TEST_REPORT.md
 
 ## Facts still needed (`npm run content:check`)
-- Education: degree, institution, years
-- Résumé PDF. Until then the résumé buttons open a printable page built from the content.
-- Experience: jobs or internships
-- Personal contribution to Kubernetes IDS and Morning Pulse AI
-- Dates, descriptions and certificates for the achievements
+- Personal contribution to Kubernetes IDS
+- Dates and certificates for the achievements
 
 ## Decisions
 - `content/` feeds both the site and the assistant, so they can't disagree.
@@ -27,6 +25,9 @@ Updated 22 December 2026.
 - The Morning Pulse thumbnail is a supplied illustration (its "94.8" is not a real figure) and is labelled as one.
 - The supplied agent network picture is used for AI Studio, because it shows this assistant's agents.
 - MindBridge, Sentinel and VisiMed content sits in `content/archive`, unpublished.
+
+- The published résumé PDF is the owner's file with the phone number removed, because the repository and site are public.
+- Adobe India Hackathon 2025 comes from the original brief and is not on the résumé.
 
 ## Known limits
 - Rate limits and the daily token count are in memory: one API instance only.

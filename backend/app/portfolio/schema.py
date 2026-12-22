@@ -18,11 +18,20 @@ class TitledDetail(Model):
     detail: str
 
 
+class School(Model):
+    level: str
+    institution: str
+    years: str
+    grade: str
+
+
 class Education(Model):
     field: str
     degree: str | None
     institution: str | None
     years: str | None
+    grade: str | None
+    earlier: list[School]
 
 
 class JourneyItem(Model):
@@ -157,12 +166,18 @@ class Achievement(Model):
     evidence_url: HttpUrl | None
 
 
+class Certification(Model):
+    name: str
+    issuer: str
+    status: Literal["Completed", "In progress"] | None
+
+
 class Experience(Model):
     id: str
     role: str
     organization: str
-    kind: Literal["job", "internship"]
-    start: str
+    kind: Literal["job", "internship", "volunteer"]
+    start: str | None
     end: str | None
     location: str | None = None
     summary: str
@@ -193,6 +208,7 @@ class Portfolio(Model):
     projects: list[Project]
     skills: list[SkillCategory]
     achievements: list[Achievement]
+    certifications: list[Certification]
     experiences: list[Experience]
     interview: list[InterviewTopic]
 

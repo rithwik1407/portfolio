@@ -84,8 +84,9 @@ def _mentioned_technologies(question: str, pf: Portfolio) -> list[str]:
 def plan_skills(question: str, _projects: list[str], pf: Portfolio) -> list[ToolCall]:
     if techs := _mentioned_technologies(question, pf):
         owners = [c.id for c in pf.skills if any(s in techs for s in c.skills)]
-        calls = [ToolCall("get_skills", {"categories": owners})] if owners else []
-        return calls + [ToolCall("find_projects_by_technology", {"technology": t}) for t in techs[:2]]
+        if owners:  # skill passages already name the projects that use each skill
+            return [ToolCall("get_skills", {"categories": owners})]
+        return [ToolCall("find_projects_by_technology", {"technology": t}) for t in techs[:2]]
     unknown = [t for t in KNOWN_TECHNOLOGIES if re.search(rf"(?<![\w+#]){re.escape(t)}(?![\w+#])", question.lower())]
     if unknown:
         return [
@@ -110,6 +111,23 @@ def plan_profile(question: str, _projects: list[str], _pf: Portfolio) -> list[To
     return [ToolCall("get_profile", {"section": s}) for s in sections]
 
 
+def plan_achievement(question: str, _projects: list[str], _pf: Portfolio) -> list[ToolCall]:
+    certifications = bool(re.search(r"\bcertif\w*|\bcourses?\b", question, re.I))
+    awards = bool(re.search(r"\bachievements?\b|\bawards?\b|\bhackathons?\b|\bwon\b|\bwin\b", question, re.I))
+    kind = "certifications" if certifications and not awards else "awards" if awards and not certifications else "all"
+    if re.search(r"\bsummari[sz]e\b|\ball\b", question, re.I):
+        kind = "all"
+    return [ToolCall("get_achievements", {"kind": kind})]
+
+
+def plan_resume(question: str, _projects: list[str], _pf: Portfolio) -> list[ToolCall]:
+    if re.search(r"\bvolunteer\w*|\bclubs?\b|\bextra-?curricular", question, re.I):
+        return [ToolCall("get_experience", {"kind": "volunteering"})]
+    if re.search(r"\bexperience\b|\bintern\w*|\bemployers?\b|\bwork(ed|s|ing)?\b|\bjob\b|\bcompany\b", question, re.I):
+        return [ToolCall("get_experience", {"kind": "work"})]
+    return [ToolCall("get_resume")]
+
+
 SPECIALISTS: dict[AgentName, Specialist] = {
     s.name: s
     for s in [
@@ -130,23 +148,15 @@ SPECIALISTS: dict[AgentName, Specialist] = {
         ),
         Specialist(
             "achievement",
-            "Hackathons, awards and coding achievements.",
+            "Hackathons, awards, coding achievements and certifications.",
             ["get_achievements"],
-            lambda *_: [ToolCall("get_achievements")],
+            plan_achievement,
         ),
         Specialist(
             "resume",
-            "Career summary, professional experience and internships.",
+            "Career summary, professional experience, internships and volunteering.",
             ["get_resume", "get_experience"],
-            lambda q, *_: [
-                ToolCall(
-                    "get_experience"
-                    if re.search(
-                        r"\bexperience\b|\bintern\w*|\bemployers?\b|\bwork(ed|s|ing)?\b|\bjob\b|\bcompany\b", q, re.I
-                    )
-                    else "get_resume"
-                )
-            ],
+            plan_resume,
         ),
     ]
 }

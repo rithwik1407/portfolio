@@ -3,15 +3,15 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Placeholder } from "@/components/ui/placeholder";
 import { Section } from "@/components/ui/section";
 import { Timeline } from "@/components/ui/timeline";
-import { profile } from "@/lib/content";
+import { degreeLine, profile } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { formatMonth } from "@/lib/site";
 
 export const metadata = pageMetadata("About", `Background, education and technical journey of ${profile.name}.`, "/about");
 
 export default function About() {
-  const { degree, institution, years, field } = profile.education;
-  const supplied = [degree, institution, years].filter(Boolean);
+  const { degree, institution, years, field, earlier } = profile.education;
+  const missing = [!degree && "degree", !institution && "institution", !years && "years"].filter(Boolean);
   return (
     <>
       <PageHeader title="About me">
@@ -26,10 +26,18 @@ export default function About() {
         ))}
       </div>
       <Section id="education" title="Education">
-        <h3 className="max-w-[34ch] text-2xl">{field}</h3>
-        {supplied.length > 0 && <p className="mt-3 text-muted">{supplied.join(", ")}</p>}
-        {supplied.length < 3 && (
-          <div className="mt-5"><Placeholder>{`${[!degree && "degree", !institution && "institution", !years && "years"].filter(Boolean).join(", ")}.`}</Placeholder></div>
+        <h3 className="max-w-[34ch] text-2xl">{degree ? `${degree}, ${field}` : field}</h3>
+        {degreeLine && <p className="mt-3 text-muted">{degreeLine}</p>}
+        {missing.length > 0 && <div className="mt-5"><Placeholder>{`${missing.join(", ")}.`}</Placeholder></div>}
+        {earlier.length > 0 && (
+          <dl className="mt-10 max-w-3xl border-t border-line">
+            {earlier.map((s) => (
+              <div key={s.level} className="grid gap-x-8 gap-y-1 border-b border-line py-4 sm:grid-cols-[12rem_1fr]">
+                <dt className="font-display text-xl">{s.level}</dt>
+                <dd className="text-muted">{s.institution}, {s.years}, {s.grade}</dd>
+              </div>
+            ))}
+          </dl>
         )}
       </Section>
       <Section id="journey" title="Technical journey">

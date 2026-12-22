@@ -33,7 +33,16 @@ async def test_missing_information_is_admitted(make_assistant):
     final, _, _ = await collect(make_assistant(), "What technologies does Blank Demo use?")
     assert "has not been added" in final["answer"]
     final, _, _ = await collect(make_assistant(), "Has he worked at Google?")
-    assert "have not been added" in final["answer"]
+    assert "No jobs or internships are listed" in final["answer"]
+
+
+async def test_job_volunteering_and_certificate_questions_stay_apart(make_assistant):
+    job, _, _ = await collect(make_assistant(), "Has he worked at Google?")
+    club, _, _ = await collect(make_assistant(), "Any volunteer work?")
+    course, _, _ = await collect(make_assistant(), "What certifications does he have?")
+    assert "No jobs or internships" in job["answer"] and "Krithomedh" not in job["answer"]
+    assert "Krithomedh" in club["answer"] and "No jobs" not in club["answer"]
+    assert "Coursera" in course["answer"] and "Krithothon" not in course["answer"]
 
 
 async def test_unlisted_technology_is_denied(make_assistant):
@@ -106,7 +115,7 @@ async def test_model_routes_only_unclear_questions(make_assistant):
 async def test_model_can_hand_off(make_assistant):
     llm = FakeLLM(
         tool_calls=[[call("hand_off", agent="achievement")], [call("get_achievements")]],
-        texts=["He won Krithothon 4.0 [2]."],
+        texts=["He won Krithothon 4.0 [1]."],
     )
     final, steps, _ = await collect(make_assistant(llm), "Give me a summary of his resume")
     assert used(steps) == {"resume", "achievement"} and "Krithothon" in final["answer"]

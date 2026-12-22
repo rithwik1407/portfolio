@@ -34,6 +34,8 @@ GOLD = [
     ("email address", "profile:contact"),
     ("Adobe hackathon", "achievement:adobe-india-hackathon-2025"),
     ("Krithothon", "achievement:krithothon-4"),
+    ("Coursera machine learning course", "achievement:certifications"),
+    ("technical student club coordinator", "experience:krithomedh"),
     ("internship experience", "experience"),
 ]
 

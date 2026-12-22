@@ -55,6 +55,8 @@ export const profileSchema = z.strictObject({
   focus: z.array(titled),
   education: z.strictObject({
     field: z.string(), degree: z.string().nullable(), institution: z.string().nullable(), years: z.string().nullable(),
+    grade: z.string().nullable(),
+    earlier: z.array(z.strictObject({ level: z.string(), institution: z.string(), years: z.string(), grade: z.string() })),
   }),
   journey: z.array(
     z.strictObject({
@@ -79,13 +81,16 @@ export const achievementsSchema = z.strictObject({
       description: z.string().nullable(), evidenceUrl: z.url().nullable(),
     }),
   ),
+  certifications: z.array(
+    z.strictObject({ name: z.string(), issuer: z.string(), status: z.enum(["Completed", "In progress"]).nullable() }),
+  ),
 });
 
 export const experienceSchema = z.strictObject({
   experiences: z.array(
     z.strictObject({
-      id: z.string(), role: z.string(), organization: z.string(), kind: z.enum(["job", "internship"]),
-      start: z.string(), end: z.string().nullable(), location: z.string().nullable().optional(),
+      id: z.string(), role: z.string(), organization: z.string(), kind: z.enum(["job", "internship", "volunteer"]),
+      start: z.string().nullable(), end: z.string().nullable(), location: z.string().nullable().optional(),
       summary: z.string(), highlights: z.array(z.string()).optional(),
     }),
   ),

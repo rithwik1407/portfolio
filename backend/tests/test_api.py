@@ -19,7 +19,7 @@ def test_portfolio_endpoints(client):
     assert client.get("/api/projects/kubernetes-ids").json()["architecture"]["nodes"]
     assert client.get("/api/projects/none").status_code == 404
     assert len(client.get("/api/skills").json()) == 6
-    assert len(client.get("/api/achievements").json()) == 3
+    assert len(client.get("/api/achievements").json()) == 4
 
 
 def test_chat_stream_and_session(client):

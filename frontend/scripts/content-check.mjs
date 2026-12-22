@@ -4,11 +4,11 @@ import path from "node:path";
 
 const root = path.join(import.meta.dirname, "../../content");
 const files = ["profile.json", "achievements.json", "experience.json", ...readdirSync(path.join(root, "projects")).map((f) => `projects/${f}`)];
-const optional = new Set(["demoUrl", "team"]);
+const optional = new Set(["demoUrl", "team", "start", "end", "location", "status"]);
 let count = 0;
 const walk = (value, trail, file) => {
   const key = trail.at(-1);
-  if (value === null ? !optional.has(key) : Array.isArray(value) && value.length === 0 && key !== "screenshots" ) {
+  if (value === null ? !optional.has(key) : Array.isArray(value) && value.length === 0 && !["screenshots", "highlights"].includes(key)) {
     console.log(`${file}: ${trail.join(".")}`);
     count += 1;
   } else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) walk(v, [...trail, value[k]?.title ?? k], file);

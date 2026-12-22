@@ -18,7 +18,7 @@ def load_portfolio(content_dir: Path) -> Portfolio:
             "profile": _read(content_dir / "profile.json"),
             "projects": sorted(projects, key=lambda p: p["order"]),
             "skills": _read(content_dir / "skills.json")["categories"],
-            "achievements": _read(content_dir / "achievements.json")["achievements"],
+            **_read(content_dir / "achievements.json"),
             "experiences": _read(content_dir / "experience.json")["experiences"],
             "interview": _read(content_dir / "interview.json")["topics"],
         }

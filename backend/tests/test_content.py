@@ -11,7 +11,7 @@ from app.portfolio.schema import Project
 def test_missing_facts_are_explicit_not_invented(retriever):
     assert retriever.get("project:blank-demo:architecture").missing
     assert "has not been added" in retriever.get("project:blank-demo:technologies").text
-    assert retriever.get("experience:none").missing
+    assert retriever.get("experience:none").missing, "volunteering must not be presented as a job"
 
 
 def test_only_the_chosen_projects_are_published():

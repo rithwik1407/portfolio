@@ -8,8 +8,8 @@
   ],
   "location": "India",
   "availability": "Open to opportunities",
-  "intro": "I'm a software engineer with a CSE-AIML background. I build full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data.",
-  "bio": "Akula Rithwik is a software engineer with a CSE-AIML background who builds full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data. He is based in India and open to opportunities.",
+  "intro": "I'm a computer science student at VNR VJIET and a software engineer with a CSE-AIML background. I build full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data.",
+  "bio": "Akula Rithwik is a B.Tech Computer Science and Engineering student at VNR VJIET, Hyderabad, with a CSE-AIML background. He builds full-stack applications and AI systems, with a focus on agents and retrieval that stay grounded in real data. He is based in India and open to opportunities.",
   "about": [
     "My background is in Computer Science and Engineering with a specialisation in Artificial Intelligence and Machine Learning (CSE-AIML). I work across software engineering, full-stack development and AI systems.",
     "My recent projects put a model inside a larger system: a team app whose assistant asks before it acts, a cluster monitor that answers attacks with decoys, a market-intelligence pipeline that cites its sources, and a file system that sorts documents by meaning on the user's own machine."
@@ -30,9 +30,24 @@
   ],
   "education": {
     "field": "Computer Science and Engineering, Artificial Intelligence and Machine Learning (CSE-AIML)",
-    "degree": null,
-    "institution": null,
-    "years": null
+    "degree": "Bachelor of Technology",
+    "institution": "VNR VJIET, Hyderabad",
+    "years": "2023 to present",
+    "grade": "GPA 9.00",
+    "earlier": [
+      {
+        "level": "Class XI and XII",
+        "institution": "Sri Chaitanya Junior College, Hyderabad",
+        "years": "2021 to 2023",
+        "grade": "98.8%"
+      },
+      {
+        "level": "Class X",
+        "institution": "Keshava Reddy High School, Mahabubnagar",
+        "years": "2020 to 2021",
+        "grade": "GPA 10.00"
+      }
+    ]
   },
   "journey": [
     {
@@ -67,9 +82,9 @@
     "Cluster security"
   ],
   "contact": {
-    "email": "rithwik140705@gmail.com",
+    "email": "akularithwik1407@gmail.com",
     "github": "https://github.com/rithwik1407",
     "linkedin": "https://www.linkedin.com/in/rithwik-akula-54509b291"
   },
-  "resumePdf": null
+  "resumePdf": "/Akula-Rithwik-Resume.pdf"
 }

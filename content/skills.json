@@ -1,10 +1,73 @@
 {
   "categories": [
-    { "id": "programming", "name": "Programming", "summary": "Core languages for algorithms, services and scripting.", "skills": ["C++", "Java", "Python", "JavaScript"] },
-    { "id": "frontend", "name": "Frontend", "summary": "Component-driven interfaces for the web.", "skills": ["React", "Next.js", "HTML", "CSS"] },
-    { "id": "backend", "name": "Backend", "summary": "HTTP APIs, real-time services and background work.", "skills": ["Node.js", "Express", "FastAPI", "Spring Boot"] },
-    { "id": "databases", "name": "Databases", "summary": "Document and relational storage.", "skills": ["MongoDB", "PostgreSQL", "MySQL"] },
-    { "id": "ai-ml", "name": "AI and ML", "summary": "Model training, embeddings and retrieval.", "skills": ["PyTorch", "Scikit-learn", "Transformers", "RAG"] },
-    { "id": "engineering", "name": "Engineering", "summary": "Version control, packaging and interfaces between systems.", "skills": ["Git", "Docker", "Kubernetes", "REST APIs"] }
+    {
+      "id": "programming",
+      "name": "Programming",
+      "summary": "Core languages for algorithms, services and scripting.",
+      "skills": [
+        "C++",
+        "SQL",
+        "Java",
+        "Python",
+        "JavaScript"
+      ]
+    },
+    {
+      "id": "frontend",
+      "name": "Frontend",
+      "summary": "Component-driven interfaces for the web.",
+      "skills": [
+        "React",
+        "Next.js",
+        "HTML",
+        "CSS"
+      ]
+    },
+    {
+      "id": "backend",
+      "name": "Backend",
+      "summary": "HTTP APIs, real-time services and background work.",
+      "skills": [
+        "Node.js",
+        "Express",
+        "FastAPI",
+        "Spring Boot"
+      ]
+    },
+    {
+      "id": "databases",
+      "name": "Databases",
+      "summary": "Document and relational storage.",
+      "skills": [
+        "MongoDB",
+        "PostgreSQL",
+        "MySQL"
+      ]
+    },
+    {
+      "id": "ai-ml",
+      "name": "AI and ML",
+      "summary": "Model training, embeddings and retrieval.",
+      "skills": [
+        "RAG",
+        "AI agents",
+        "LLMs",
+        "PyTorch",
+        "Scikit-learn",
+        "Transformers"
+      ]
+    },
+    {
+      "id": "engineering",
+      "name": "Engineering",
+      "summary": "Version control, packaging and interfaces between systems.",
+      "skills": [
+        "Git",
+        "GitHub Actions",
+        "Docker",
+        "Kubernetes",
+        "REST APIs"
+      ]
+    }
   ]
 }

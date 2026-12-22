@@ -21,12 +21,13 @@ PATTERNS: dict[AgentName, list[tuple[str, int]]] = {
         (r"\b(career|professional) (summary|overview|history)\b", 4),
         (r"\b(work|job|professional|industry) experience\b|\binternships?\b|\bemployers?\b", 4),
         (r"\b(ever|has he|did he|he) work(ed|s|ing)? (at|for)\b|\bcurrent (job|role|company)\b", 4),
+        (r"\bvolunteer\w*|\b(student )?clubs?\b|\bextra-?curricular", 4),
         (r"\b(hire|hiring|good fit|right fit|candidate)\b", 3),
     ],
     "achievement": [
         (r"\b(achievements?|awards?|hackathons?|accomplish\w*|prizes?|finalist|winner|won)\b", 4),
         (r"\b(krithothon|adobe|top 100)\b", 4),
-        (r"\bcertificat\w*|\bcertified\b", 3),
+        (r"\bcertificat\w*|\bcertified\b|\bcourses?\b", 4),
     ],
     "skills": [
         (r"\b(skills?|tech stack|proficien\w*|expertise|strengths?|knows?)\b", 3),

@@ -118,19 +118,20 @@ def build_chunks(pf: Portfolio) -> list[Chunk]:
         "Profile",
     )
     e = pr.education
-    details = [d for d in (e.degree, e.institution, e.years) if d]
+    known = [
+        f"{label}: {v}."
+        for label, v in (("Degree", e.degree), ("College", e.institution), ("Years", e.years), ("Grade", e.grade))
+        if v
+    ]
     add(
         "profile",
         "education",
         "Education",
         f"{first}'s field of study is {e.field}. "
-        + (
-            " ".join(f"{d}." for d in details)
-            if details
-            else "The degree, institution and dates have not been added to this portfolio yet."
-        ),
+        + (" ".join(known) or "The degree, institution and dates have not been added to this portfolio yet.")
+        + "".join(f" {s.level}: {s.institution}, {s.years}, {s.grade}." for s in e.earlier),
         "/about",
-        "Profile",
+        "Résumé",
     )
     add(
         "profile",
@@ -180,26 +181,38 @@ def build_chunks(pf: Portfolio) -> list[Chunk]:
             "Achievements",
         )
 
-    if pf.experiences:
-        for x in pf.experiences:
-            add(
-                "experience",
-                x.id,
-                f"{x.role}, {x.organization}",
-                f"{x.role} at {x.organization} ({x.kind}), {x.start} to {x.end or 'present'}. {x.summary} "
-                + " ".join(x.highlights),
-                "/experience",
-                "Experience",
-            )
-    else:
+    if pf.certifications:
+        add(
+            "achievement",
+            "certifications",
+            "Certifications",
+            f"{first}'s certifications and courses:"
+            + _bullets(
+                f"{c.name}, {c.issuer}" + (f" ({c.status.lower()})" if c.status else "") for c in pf.certifications
+            ),
+            "/achievements",
+            "Résumé",
+        )
+
+    if not any(x.kind in ("job", "internship") for x in pf.experiences):
         add(
             "experience",
             "none",
             "Professional experience",
-            f"{first}'s professional experience and internships have not been added to this portfolio yet. "
-            "The projects show the work available so far.",
+            f"No jobs or internships are listed for {first} in this portfolio. The projects show the work available so far.",
             "/experience",
-            "Experience",
+            "Résumé",
             missing=True,
+        )
+    for x in pf.experiences:
+        kind = "volunteer experience" if x.kind == "volunteer" else x.kind
+        when = f", {x.start} to {x.end or 'present'}" if x.start else ""
+        add(
+            "experience",
+            x.id,
+            f"{x.role}, {x.organization}",
+            " ".join([f"{x.role}, {x.organization} ({kind}){when}. {x.summary}", *x.highlights]),
+            "/experience",
+            "Résumé",
         )
     return out

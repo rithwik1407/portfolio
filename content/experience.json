@@ -1,1 +1,26 @@
-{ "experiences": [] }
+{
+  "experiences": [
+    {
+      "id": "krithomedh",
+      "role": "Student coordinator",
+      "organization": "Krithomedh Technical Student Club",
+      "kind": "volunteer",
+      "start": null,
+      "end": null,
+      "location": null,
+      "summary": "Organised technical events, including coding contests and AI Week 2K26, and coordinated teams and logistics.",
+      "highlights": []
+    },
+    {
+      "id": "iste",
+      "role": "Volunteer",
+      "organization": "ISTE Student Chapter",
+      "kind": "volunteer",
+      "start": null,
+      "end": null,
+      "location": null,
+      "summary": "Helped organise workshops and technical activities for students.",
+      "highlights": []
+    }
+  ]
+}
