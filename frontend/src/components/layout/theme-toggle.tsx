@@ -11,6 +11,14 @@ const subscribe = (notify: () => void) => {
 };
 export const useTheme = () => useSyncExternalStore<Theme>(subscribe, read, () => "dark");
 
+export function setTheme(next: Theme) {
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem("theme", next);
+  } catch {} // private browsing: the choice lasts for this page
+  dispatchEvent(new Event(EVENT));
+}
+
 export function ThemeToggle() {
   const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";
@@ -19,13 +27,7 @@ export function ThemeToggle() {
       type="button"
       aria-label={`Switch to ${next} theme`}
       className="grid size-10 place-items-center rounded-full border border-line text-muted transition-colors hover:text-text"
-      onClick={() => {
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem("theme", next);
-        } catch {} // private browsing: the choice lasts for this page
-        dispatchEvent(new Event(EVENT));
-      }}
+      onClick={() => setTheme(next)}
     >
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
         <circle cx="12" cy="12" r="8" />

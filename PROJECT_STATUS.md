@@ -14,6 +14,7 @@ Updated 23 December 2026.
 - [x] 9. First deployment: https://bitfolio-kappa.vercel.app
 - [x] 10. Faster assistant whose answers survive leaving the page
 - [x] 11. New hero from reference image 1: 3D portrait panel, rings, platform, live landscape, new menu bar
+- [x] 11b. Chosen by the owner on 23 December 2026: crystal arrow cursor with all six extras, 3D skills globe, command bar (Ctrl K), warp between pages
 - [ ] 12. AI Digital Twin and Architecture Lab from reference images 2 and 3, and remaining live checks
 
 ## Facts still needed (`npm run content:check`)

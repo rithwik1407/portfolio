@@ -14,11 +14,11 @@ export function ButtonLink({ href, variant = "primary", className = "", children
 }) {
   const cls = `${styles[variant]} ${className}`;
   if (/^(https?:|mailto:)/.test(href))
-    return <a href={href} className={cls} {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}>{children}</a>;
-  if (rest.download) return <a href={href} className={cls} download>{children}</a>;
-  return <Link href={href} className={cls}>{children}</Link>;
+    return <a href={href} data-magnet className={cls} {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}>{children}</a>;
+  if (rest.download) return <a href={href} data-magnet className={cls} download>{children}</a>;
+  return <Link href={href} data-magnet className={cls}>{children}</Link>;
 }
 
 export function Button({ variant = "primary", className = "", type = "button", ...rest }: ComponentProps<"button"> & { variant?: Variant }) {
-  return <button type={type} className={`${styles[variant]} ${className}`} {...rest} />;
+  return <button type={type} data-magnet className={`${styles[variant]} ${className}`} {...rest} />;
 }

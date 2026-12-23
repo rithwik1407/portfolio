@@ -7,6 +7,7 @@ import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { navigation } from "@/lib/site";
 import { Icon } from "@/components/ui/icon";
+import { CommandButton } from "@/components/fx/command-bar";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Logo() {
@@ -64,9 +65,9 @@ export function Nav({ resumeHref, resumeIsFile }: { resumeHref: string; resumeIs
   }, [open]);
 
   const resume = resumeIsFile ? (
-    <a href={resumeHref} download aria-label="Download résumé" className={RESUME}><Icon name="download" /> Résumé</a>
+    <a href={resumeHref} download aria-label="Download résumé" data-magnet className={RESUME}><Icon name="download" /> Résumé</a>
   ) : (
-    <Link href={resumeHref} className={RESUME}>Résumé</Link>
+    <Link href={resumeHref} data-magnet className={RESUME}>Résumé</Link>
   );
 
   return (
@@ -90,6 +91,7 @@ export function Nav({ resumeHref, resumeIsFile }: { resumeHref: string; resumeIs
             </ul>
           </nav>
           <div className="flex items-center gap-1.5 text-[0.95rem]">
+            <CommandButton />
             <ThemeToggle />
             <span className="hidden lg:block">{resume}</span>
             <button

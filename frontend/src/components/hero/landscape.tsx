@@ -112,6 +112,7 @@ export function Landscape() {
     let drawing = new AbortController();
 
     const paint = (now: number) => {
+      if (!canvas.width || !canvas.height) return; // hidden, or leaving the page
       c.clearRect(0, 0, width, height);
       drawWave(c, width, height, now / 1000);
       c.drawImage(mountains, 0, 0, width, height);

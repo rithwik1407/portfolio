@@ -16,7 +16,7 @@ export function ProjectShowcase({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) 
       {full.map((p, i) => (
         <Reveal key={p.slug}>
           <article className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
-            <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden className={`block lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
+            <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden data-cursor-label="Open" className={`block lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
               <Tilt className="rounded-[1.75rem] border border-line shadow-[0_30px_80px_-40px_var(--glow)]">
                 <Thumbnail project={p} sizes="(min-width: 64rem) 44rem, 100vw" />
               </Tilt>
@@ -38,7 +38,7 @@ export function ProjectShowcase({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) 
         {pending.map((p) => (
           <Reveal key={p.slug}>
             <article>
-              <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden>
+              <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden data-cursor-label="Open">
                 <Tilt className="rounded-[1.25rem] border border-line"><Thumbnail project={p} sizes="(min-width: 48rem) 36rem, 100vw" /></Tilt>
               </Link>
               <p className="mt-6 text-base text-violet-text">{p.category}</p>

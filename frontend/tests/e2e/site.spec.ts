@@ -300,3 +300,78 @@ test("a broken connection is explained", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByText("The assistant can't be reached right now.", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
 });
+
+test("command bar: keyboard, search, navigation and accessibility", async ({ page }) => {
+  const problems = watch(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search and commands" }).click();
+  const box = page.getByRole("combobox", { name: "Search pages, projects and commands" });
+  await expect(box).toBeFocused();
+  const { violations } = await new AxeBuilder({ page }).include(".command-bar").disableRules(["color-contrast"]).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await page.keyboard.press("Control+k");
+  await box.fill("neuro");
+  await expect(page.getByRole("option").first()).toContainText("NeuroFS");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/neurofs$/);
+  await expect(page.locator("[data-warp]")).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test("command bar changes the theme and hands questions to the assistant", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const box = page.getByRole("combobox", { name: "Search pages, projects and commands" });
+  await box.fill("light theme");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await box.fill("Which databases has he used?");
+  await page.getByRole("option", { name: /Ask the AI twin/ }).click();
+  await expect(page).toHaveURL(/\/ai-studio$/);
+  await expect(page.getByRole("region", { name: "Conversation" })).toContainText("Which databases has he used?");
+  await expect(page.getByText("How this answer was made")).toBeVisible();
+});
+
+test("skills globe: a choice opens the matching skill, and a drag doesn't", async ({ page }) => {
+  await page.goto("/");
+  const globe = page.locator("[data-globe]");
+  await globe.scrollIntoViewIfNeeded();
+  await globe.locator('[data-skill="MongoDB"]').dispatchEvent("click");
+  await expect(page.getByRole("tab", { name: "Databases" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel").locator("[data-on]")).toContainText("MongoDB");
+  const area = (await globe.boundingBox())!;
+  await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width / 2 + 90, area.y + area.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("tab", { name: "Databases" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("crystal cursor: on with a mouse, rests when idle, and can be switched off", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have no cursor");
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-cursor", "crystal");
+  await page.mouse.move(200, 300);
+  await page.mouse.move(420, 340, { steps: 5 });
+  expect(await page.evaluate(() => getComputedStyle(document.elementFromPoint(420, 340)!).cursor)).toContain("data:image/png");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Search pages, projects and commands" }).fill("normal cursor");
+  await page.keyboard.press("Enter");
+  await expect(root).not.toHaveAttribute("data-cursor", "crystal");
+  await page.reload();
+  await page.waitForTimeout(800);
+  await expect(root).not.toHaveAttribute("data-cursor", "crystal");
+});
+
+test("reduced motion keeps the normal cursor and skips the warp", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(800);
+  await expect(page.locator("html")).not.toHaveAttribute("data-cursor", "crystal");
+  await page.getByRole("link", { name: "Explore projects" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.locator("[data-warp]")).toBeHidden();
+});

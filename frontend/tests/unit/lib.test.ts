@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { RESTING, TIPS, TURNS, tiltIndex } from "@/components/fx/crystal";
+import { matches } from "@/lib/match";
+import { facing, onSphere, rotate } from "@/lib/sphere";
 import { buildMessage, validate } from "@/components/contact/contact";
 import { sceneDpr, shouldRender3D, type Environment } from "@/components/hero/capability";
 import { ask, AssistantError, ConnectionLost, readEvents, type ChatEvent } from "@/lib/assistant";
@@ -78,5 +81,34 @@ describe("assistant client", () => {
 describe("3D sharpness", () => {
   it("uses the full resolution of phone and laptop screens", () => {
     expect([sceneDpr(3, 3), sceneDpr(2, 3), sceneDpr(1, 3), sceneDpr(4, 3)]).toEqual([3, 2, 1.5, 3]);
+  });
+});
+
+describe("command search", () => {
+  it("finds every word in any order, ignoring case and accents", () => {
+    expect(matches("resume OPEN", "Open résumé PDF")).toBe(true);
+    expect(matches("", "anything")).toBe(true);
+    expect(matches("squad kubernetes", "SquadSync Project")).toBe(false);
+  });
+});
+
+describe("skills globe", () => {
+  it("brings any chosen point to the front by the short way round", () => {
+    for (const point of onSphere(26)) {
+      const { yaw, pitch } = facing(point, 9);
+      expect(rotate(point, yaw, pitch)[2]).toBeCloseTo(1, 5);
+      expect(Math.abs(yaw - 9)).toBeLessThanOrEqual(Math.PI + 1e-9);
+    }
+  });
+});
+
+describe("crystal cursor", () => {
+  it("leans with the movement and always has a picture for it", () => {
+    expect(tiltIndex(0, 0)).toBe(RESTING);
+    expect(tiltIndex(3, 0)).toBeGreaterThan(tiltIndex(-3, 0));
+    for (const v of [-99, -1, 0.4, 99]) {
+      expect(tiltIndex(v, v)).toBeGreaterThanOrEqual(0);
+      expect(tiltIndex(v, v)).toBeLessThan(TURNS * TIPS);
+    }
   });
 });

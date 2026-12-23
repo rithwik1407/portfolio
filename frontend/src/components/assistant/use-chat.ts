@@ -144,7 +144,7 @@ async function restore() {
   else void run(pending);
 }
 
-function send(raw: string) {
+export function send(raw: string) {
   const text = raw.trim();
   if (text && !running) void run({ requestId: crypto.randomUUID(), text, session });
 }

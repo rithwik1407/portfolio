@@ -26,6 +26,9 @@ Read `PROJECT_STATUS.md` before starting, and update it after every milestone.
 - The hero follows the owner's reference image and stays dark in both themes. Its figures are counted from `content/`.
 - The portrait is the owner's leaf-print shirt photo with a new background (his choice over the blazer photo). Never alter the face. Tech chips use neutral icons, not brand logos.
 
+- The crystal cursor (`components/fx/`) is the browser's own cursor with pictures of 3D poses, so it is as fast as a normal one. Never replace it with an arrow drawn by the page: that lags. Only its light is drawn on a canvas, which stops when idle.
+- The cursor, the warp between pages and the globe's spin are off with reduced motion. The command bar can switch the cursor off.
+
 ## Checks
 - Frontend: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 - Backend: `ruff check app tests && python -m pytest`. Set `TEST_POSTGRES_URL` to include the pgvector tests.

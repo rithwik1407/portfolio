@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AssistantDock } from "@/components/assistant/dock";
+import { CommandBar } from "@/components/fx/command-bar";
+import { CrystalCursor } from "@/components/fx/cursor";
+import { Warp } from "@/components/fx/warp";
 import { Footer } from "@/components/layout/footer";
 import { Nav } from "@/components/layout/nav";
 import { Providers } from "@/components/layout/providers";
-import { profile } from "@/lib/content";
+import { profile, projects } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -30,7 +33,7 @@ const themeScript = `try{if(localStorage.getItem("theme")==="light")document.doc
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -41,6 +44,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" tabIndex={-1} className="outline-none">{children}</main>
           <Footer />
           <AssistantDock />
+          <CommandBar
+            data={{
+              email: profile.contact.email, github: profile.contact.github, linkedin: profile.contact.linkedin,
+              resume: profile.resumePdf ?? "/resume", resumeIsFile: profile.resumePdf !== null,
+              projects: projects.map(({ slug, name, demoUrl }) => ({ slug, name, demoUrl })),
+            }}
+          />
+          <Warp />
+          <CrystalCursor />
         </Providers>
       </body>
     </html>
