@@ -1,26 +1,26 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { Color, EllipseCurve, CatmullRomCurve3, Float32BufferAttribute, TubeGeometry, Vector3 } from "three";
+import { AdditiveBlending, Color, EllipseCurve, CatmullRomCurve3, Float32BufferAttribute, TubeGeometry, Vector3 } from "three";
 
-export type Ring = { rx: number; ry: number; tilt: [number, number, number]; speed: number; from: string; to: string };
+export type Ring = { rx: number; ry: number; y: number; tilt: [number, number, number]; speed: number; from: string; to: string };
 
+// Both rings pass behind the portrait and cross in front of the shirt, below the face.
 export const RINGS: Ring[] = [
-  { rx: 2.35, ry: 2.2, tilt: [1.18, 0.34, 0.1], speed: 0.2, from: "#22d3ee", to: "#8b5cf6" },
-  { rx: 2.72, ry: 2.6, tilt: [1.32, -0.62, 0.5], speed: -0.15, from: "#8b5cf6", to: "#38bdf8" },
-  { rx: 2.95, ry: 2.8, tilt: [1.2, 0.8, -0.3], speed: 0.11, from: "#38bdf8", to: "#5b3fc4" },
+  { rx: 2.4, ry: 1.75, y: 0.2, tilt: [-1.12, -0.3, 0], speed: 0.16, from: "#a855f7", to: "#d946ef" },
+  { rx: 2.7, ry: 1.9, y: -0.35, tilt: [-1.2, -0.42, 0.2], speed: -0.12, from: "#7c4dff", to: "#22c3ff" },
 ];
 
-function buildRing({ rx, ry, from, to }: Ring) {
+function buildRing({ rx, ry, from, to }: Ring, tube: number) {
   const flat = new EllipseCurve(0, 0, rx, ry).getPoints(72).slice(0, -1);
-  const geometry = new TubeGeometry(new CatmullRomCurve3(flat.map((p) => new Vector3(p.x, p.y, 0)), true), 128, 0.0085, 5, true);
+  const geometry = new TubeGeometry(new CatmullRomCurve3(flat.map((p) => new Vector3(p.x, p.y, 0)), true), 160, tube, 6, true);
   const [a, b, mixed] = [new Color(from), new Color(to), new Color()];
   const position = geometry.getAttribute("position");
   const colors: number[] = [];
   for (let i = 0; i < position.count; i++) {
     const angle = Math.atan2(position.getY(i), position.getX(i));
-    // Brightness falls off round the ring, which reads as motion even in a still frame.
-    mixed.lerpColors(a, b, (Math.sin(angle) + 1) / 2).multiplyScalar(0.28 + 0.72 * ((Math.cos(angle) + 1) / 2));
+    // The far side is dimmer, which adds depth.
+    mixed.lerpColors(a, b, (Math.cos(angle) + 1) / 2).multiplyScalar(0.2 + 0.8 * ((1 - Math.sin(angle)) / 2));
     colors.push(mixed.r, mixed.g, mixed.b);
   }
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
@@ -28,11 +28,14 @@ function buildRing({ rx, ry, from, to }: Ring) {
 }
 
 export function Rings() {
-  const geometries = useMemo(() => RINGS.map(buildRing), []);
-  useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
+  const rings = useMemo(() => RINGS.map((ring) => ({ line: buildRing(ring, 0.017), glow: buildRing(ring, 0.045) })), []);
+  useEffect(() => () => rings.forEach(({ line, glow }) => { line.dispose(); glow.dispose(); }), [rings]);
   return RINGS.map((ring, i) => (
-    <mesh key={i} geometry={geometries[i]} rotation={ring.tilt}>
-      <meshBasicMaterial vertexColors toneMapped={false} />
-    </mesh>
+    <group key={i} position={[0, ring.y, 0]} rotation={ring.tilt}>
+      <mesh geometry={rings[i]!.line}><meshBasicMaterial vertexColors toneMapped={false} /></mesh>
+      <mesh geometry={rings[i]!.glow} renderOrder={7}>
+        <meshBasicMaterial vertexColors toneMapped={false} transparent opacity={0.13} depthWrite={false} blending={AdditiveBlending} />
+      </mesh>
+    </group>
   ));
 }

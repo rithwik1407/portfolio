@@ -13,7 +13,8 @@ Updated 23 December 2026.
 - [x] 8. Résumé facts: education, certifications, volunteering, achievements and the PDF download
 - [x] 9. First deployment: https://bitfolio-kappa.vercel.app
 - [x] 10. Faster assistant whose answers survive leaving the page
-- [ ] 11. UI redesign and remaining live checks in docs/TEST_REPORT.md
+- [x] 11. New hero from reference image 1: 3D portrait panel, rings, platform, live landscape, new menu bar
+- [ ] 12. AI Digital Twin and Architecture Lab from reference images 2 and 3, and remaining live checks
 
 ## Facts still needed (`npm run content:check`)
 - Personal contribution to Kubernetes IDS
@@ -35,7 +36,8 @@ Updated 23 December 2026.
 - The placement at Bristol Myers Squibb is shown as a placement, not as a job that has started. "Open to opportunities" was removed.
 
 ## Waiting for the owner
-- UI redesign from three reference images, with a 3D portrait. The images and the photograph have not been received yet.
+- Reference images 2 and 3 (AI Digital Twin and Architecture Lab). The hero from image 1 is built.
+- The reference says CGPA 8.99, the résumé says 9.00. The site shows 9.00.
 
 ## Known limits
 - Rate limits and the daily token count are in memory: one API instance only.

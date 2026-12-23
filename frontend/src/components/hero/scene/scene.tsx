@@ -3,12 +3,12 @@
 import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import type { Group } from "three";
 import { MathUtils } from "three";
-import { Core } from "./core";
-import { Glyphs } from "./glyphs";
 import { Particles } from "./particles";
+import { Platform } from "./platform";
+import { PortraitPanel } from "./portrait-panel";
 import { RINGS, Rings } from "./rings";
 import { Satellite } from "./satellite";
 
@@ -64,8 +64,10 @@ export default function Scene({ projects, active, onActive, onReady, onLost }: P
         <ambientLight intensity={0.55} color="#b9b4ff" />
         <pointLight position={[-4, 3, 4]} intensity={42} color="#8b5cf6" />
         <pointLight position={[4, -2, 3]} intensity={30} color="#22d3ee" />
+        <Suspense fallback={null}>
         <Rig>
-          <Core />
+          <PortraitPanel />
+          <Platform />
           <Rings />
           {projects.map((p, i) => (
             <Satellite
@@ -77,10 +79,10 @@ export default function Scene({ projects, active, onActive, onReady, onLost }: P
               onOpen={() => router.push(`/projects/${p.slug}`)}
             />
           ))}
-          {!compact && <Glyphs />}
           <Particles count={Math.round((compact ? 90 : 240) * detail)} />
         </Rig>
         <FirstFrame onReady={onReady} />
+        </Suspense>
       </Canvas>
     </div>
   );
@@ -96,6 +98,9 @@ function FirstFrame({ onReady }: { onReady: () => void }) {
   return null;
 }
 
+/** Width to height of the space the scene fills. hero-visual.tsx and the still image use the same shape. */
+const FRAME = 1.12;
+
 /** Eases the whole system towards the pointer and keeps it inside any viewport shape. */
 function Rig({ children }: { children: React.ReactNode }) {
   const group = useRef<Group>(null);
@@ -105,12 +110,12 @@ function Rig({ children }: { children: React.ReactNode }) {
     const g = group.current;
     if (!g) return;
     const step = Math.min(delta, 0.05); // a long pause must not cause a jump
-    g.rotation.x = MathUtils.damp(g.rotation.x, pointer.current.y * 0.28, 2.6, step);
-    g.rotation.y = MathUtils.damp(g.rotation.y, pointer.current.x * 0.5 + Math.sin(clock.elapsedTime * 0.12) * 0.25, 2.6, step);
-    const distance = 8.4 * Math.max(1, 1.02 / (size.width / size.height));
+    g.rotation.x = MathUtils.damp(g.rotation.x, pointer.current.y * 0.07, 2.6, step);
+    g.rotation.y = MathUtils.damp(g.rotation.y, pointer.current.x * 0.24 + Math.sin(clock.elapsedTime * 0.25) * 0.07, 2.6, step);
+    const distance = 8.4 * Math.max(1, FRAME / (size.width / size.height));
     camera.position.z = MathUtils.damp(camera.position.z, distance, 5, step);
   });
-  return <group ref={group}>{children}</group>;
+  return <group ref={group} position={[0, 0.12, 0]}>{children}</group>;
 }
 
 /** Pointer position across the whole window, so the object reacts while the visitor reads the text. */

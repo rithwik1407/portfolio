@@ -42,7 +42,8 @@ test("every internal link works and every page has its own title", async ({ page
     for (const [, href] of html.matchAll(/<a[^>]+href="(\/[^"#]*)/g)) if (!/\.(pdf|svg|webp)$/.test(href!)) queue.push(href!.replaceAll("&amp;", "&"));
   }
   expect(seen.size).toBeGreaterThanOrEqual(12);
-  expect(titles.size).toBe(seen.size);
+  // Architecture Lab is a tab of AI Studio, so it shares that title.
+  expect(titles.size).toBe(new Set([...seen].map((p) => p.split("?")[0])).size);
   expect((await page.goto("/nothing-here"))!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
@@ -73,7 +74,7 @@ test("content is readable without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Akula Rithwik." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Akula Rithwik" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Krithothon 4.0" })).toBeVisible();
   await context.close();
 });
@@ -88,7 +89,7 @@ test("project links point to the live app and the source code", async ({ page })
 
 test("résumé downloads and the education matches it", async ({ page, request }) => {
   await page.goto("/");
-  const link = page.locator("main").getByRole("link", { name: "Download résumé" });
+  const link = page.locator("header a[download]").first();
   const href = await link.getAttribute("href");
   const file = await request.get(href!);
   expect(file.headers()["content-type"]).toBe("application/pdf");
@@ -172,7 +173,7 @@ test("3D code is never downloaded with reduced motion", async ({ page }) => {
   await page.goto("/?scene=on");
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(2500);
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("[data-scene] canvas")).toHaveCount(0);
   await expect(page.locator('[data-scene="static"] img')).toBeVisible();
   expect(bytes, "largest script").toBeLessThan(450_000);
 });

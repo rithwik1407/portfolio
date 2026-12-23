@@ -6,20 +6,22 @@ import * as m from "motion/react-m";
 import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { navigation } from "@/lib/site";
+import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden fill="none">
+    <span className="flex items-center gap-2.5 font-display text-2xl font-bold">
+      <svg viewBox="0 0 32 32" className="size-9" aria-hidden fill="none">
         <circle cx="16" cy="16" r="6.5" fill="var(--violet)" />
         <ellipse cx="16" cy="16" rx="14" ry="5.4" stroke="var(--cyan)" strokeWidth="2" transform="rotate(-28 16 16)" />
       </svg>
-      Bitfolio
+      <span className="tracking-wide uppercase">Bit<span className="text-violet-text">folio</span></span>
     </span>
   );
 }
 
+const RESUME = "hero-primary inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 font-medium text-white";
 const isCurrent = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
 export function Nav({ resumeHref, resumeIsFile }: { resumeHref: string; resumeIsFile: boolean }) {
@@ -62,24 +64,24 @@ export function Nav({ resumeHref, resumeIsFile }: { resumeHref: string; resumeIs
   }, [open]);
 
   const resume = resumeIsFile ? (
-    <a href={resumeHref} download className="rounded-full border border-line px-4 py-2 transition-colors hover:border-violet">Download résumé</a>
+    <a href={resumeHref} download aria-label="Download résumé" className={RESUME}><Icon name="download" /> Résumé</a>
   ) : (
-    <Link href={resumeHref} className="rounded-full border border-line px-4 py-2 transition-colors hover:border-violet">Résumé</Link>
+    <Link href={resumeHref} className={RESUME}>Résumé</Link>
   );
 
   return (
-    <header className="no-print fixed inset-x-0 top-0 z-50 pt-3 md:pt-5">
-      <div className={`shell rounded-full border px-3 py-2 transition-[background-color,border-color,backdrop-filter] duration-300 lg:pl-5 ${scrolled || open ? "glass" : "border-transparent"}`}>
-        <div className="flex items-center justify-between">
+    <header className="no-print fixed inset-x-0 top-0 z-50">
+      <div className={`site-bar transition-[background-color,backdrop-filter] duration-300 ${scrolled || open ? "glass border-x-0! border-t-0!" : "border-b border-line"}`}>
+        <div className="mx-auto flex h-[4.6rem] w-[min(100%-1.75rem,92rem)] items-center justify-between xl:px-8">
           <Link href="/" aria-label="Bitfolio home" className="rounded-full px-2 py-1"><Logo /></Link>
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-0.5 text-[0.95rem]">
-              {navigation.map(({ href, label }) => (
+            <ul className="flex items-center whitespace-nowrap text-[0.86rem] xl:gap-2 xl:text-[0.95rem]">
+              {navigation.filter((n) => n.href !== "/experience").map(({ href, label }) => (
                 <li key={href}>
                   <Link
                     href={href}
                     aria-current={isCurrent(path, href) ? "page" : undefined}
-                    className="rounded-full px-3 py-2 text-muted transition-colors hover:text-text aria-[current=page]:bg-elevated aria-[current=page]:text-text"
+                    className="block rounded-2xl border border-transparent px-2.5 py-2 text-text/85 transition-colors hover:text-text aria-[current=page]:border-violet/70 aria-[current=page]:bg-violet/25 aria-[current=page]:text-text aria-[current=page]:shadow-[0_0_22px_var(--glow)] xl:px-4"
                   >
                     {label}
                   </Link>

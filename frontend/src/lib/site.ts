@@ -12,9 +12,10 @@ export const navigation = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
-  { href: "/experience", label: "Experience" },
-  { href: "/achievements", label: "Achievements" },
+  { href: "/ai-studio?tab=architecture", label: "Architecture Lab" },
   { href: "/ai-studio", label: "AI Studio" },
+  { href: "/achievements", label: "Achievements" },
+  { href: "/experience", label: "Experience" },
   { href: "/contact", label: "Contact" },
 ] as const;
 

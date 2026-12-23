@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Placeholder } from "@/components/ui/placeholder";
@@ -14,7 +15,10 @@ export default function About() {
   const missing = [!degree && "degree", !institution && "institution", !years && "years"].filter(Boolean);
   return (
     <>
-      <PageHeader title="About me">
+      <PageHeader
+        title="About me"
+        aside={<Image src="/images/rithwik-portrait.webp" alt={`${profile.name}, smiling`} width={880} height={1100} sizes="(min-width: 64rem) 26rem, 90vw" className="w-full max-w-sm rounded-3xl border border-violet/40 shadow-[0_0_70px_var(--glow)] lg:justify-self-end" />}
+      >
         {profile.about.map((p) => <p key={p} className="mt-4 first:mt-0">{p}</p>)}
       </PageHeader>
       <div className="shell grid gap-10 border-t border-line pt-12 md:grid-cols-3">

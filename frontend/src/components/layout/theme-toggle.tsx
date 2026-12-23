@@ -18,7 +18,7 @@ export function ThemeToggle() {
     <button
       type="button"
       aria-label={`Switch to ${next} theme`}
-      className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:text-text"
+      className="grid size-10 place-items-center rounded-full border border-line text-muted transition-colors hover:text-text"
       onClick={() => {
         document.documentElement.dataset.theme = next;
         try {

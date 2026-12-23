@@ -21,10 +21,10 @@ export function Satellite({ ring, phase, active, onActive, onOpen }: Props) {
   });
 
   return (
-    <group rotation={ring.tilt}>
+    <group position={[0, ring.y, 0]} rotation={ring.tilt}>
       <group ref={body}>
         <mesh>
-          <sphereGeometry args={[0.088, 20, 14]} />
+          <sphereGeometry args={[0.066, 20, 14]} />
           <meshStandardMaterial color="#c4b5fd" emissive={ring.from} emissiveIntensity={active ? 1.4 : 0.7} roughness={0.35} />
         </mesh>
         <mesh ref={halo} scale={0.001}>

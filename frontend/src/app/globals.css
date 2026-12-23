@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* Tokens. Dark is the default; light keeps the same roles with accessible contrast. */
-:root {
+:root,
+.hero {
   color-scheme: dark;
   --bg: #08090d;
   --surface: #11131b;
@@ -144,8 +145,80 @@
 [data-theme="light"] .ambient-grid {
   display: none;
 }
-.orb-mask {
-  mask-image: radial-gradient(closest-side, #000 58%, transparent 98%);
+
+/* Hero scenery. Everything here is decorative. */
+/* The hero is a night scene in both themes, so it always uses the dark tokens (see the top of this file). */
+.hero {
+  color: var(--text);
+  background:
+    radial-gradient(60% 55% at 74% 52%, rgb(88 40 200 / 0.24), transparent 70%),
+    radial-gradient(50% 40% at 50% 100%, rgb(64 60 220 / 0.2), transparent 75%),
+    linear-gradient(#05040d, #070512 60%, var(--bg));
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5rem;
+  z-index: -1;
+  background: linear-gradient(transparent, var(--bg));
+}
+[data-theme="light"] .site-bar {
+  background: var(--surface);
+}
+.hero-planet {
+  position: absolute;
+  top: -9rem;
+  left: -13rem;
+  width: 22rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #05040d 58%, #16245c 82%, #5f86ff 100%);
+  box-shadow: 0 0 50px rgb(80 110 255 / 0.28);
+  mask-image: linear-gradient(120deg, transparent 45%, #000 85%);
+}
+.hero-stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 43% 16%, #c084fc, transparent), radial-gradient(1.5px 1.5px at 54% 12%, #93c5fd, transparent),
+    radial-gradient(2px 2px at 47% 30%, #a855f7, transparent), radial-gradient(1.5px 1.5px at 91% 14%, #c4b5fd, transparent),
+    radial-gradient(1.5px 1.5px at 97% 45%, #60a5fa, transparent), radial-gradient(1.5px 1.5px at 44% 49%, #d946ef, transparent),
+    radial-gradient(1.5px 1.5px at 51% 69%, #c084fc, transparent), radial-gradient(2px 2px at 82% 67%, #93c5fd, transparent),
+    radial-gradient(1px 1px at 20% 9%, #fff, transparent), radial-gradient(1px 1px at 33% 58%, #a5b4fc, transparent),
+    radial-gradient(1px 1px at 8% 62%, #c4b5fd, transparent), radial-gradient(1px 1px at 63% 8%, #fff, transparent);
+}
+.role-gradient {
+  background: linear-gradient(90deg, #a855f7, #7c7bff 55%, #7db4ff);
+  background-clip: text;
+  color: transparent;
+}
+.hero-pill {
+  border-width: 1px;
+  border-radius: 1rem;
+  background: rgb(124 77 239 / 0.09);
+}
+.hero-primary {
+  background: linear-gradient(180deg, #8450f5, #6a35dc);
+  box-shadow: 0 0 34px rgb(124 77 239 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.65em 1em;
+  border: 1px solid rgb(168 85 247 / 0.55);
+  border-radius: 1em;
+  background: linear-gradient(135deg, rgb(32 18 62 / 0.88), rgb(14 12 32 / 0.88));
+  box-shadow: 0 0 20px rgb(139 60 246 / 0.25), inset 0 0 14px rgb(139 92 246 / 0.14);
+  color: #f8fafc;
+  font-size: clamp(0.72rem, 0.5rem + 0.75vw, 1.08rem);
+  font-weight: 500;
+  white-space: nowrap;
+  animation: chip-float 7s ease-in-out infinite;
+}
+@keyframes chip-float {
+  50% {
+    transform: translateY(-9px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

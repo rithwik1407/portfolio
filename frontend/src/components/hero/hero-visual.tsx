@@ -10,8 +10,8 @@ import type { Orbiter } from "./scene/scene";
 
 const Scene = dynamic(() => import("./scene/scene"), { ssr: false });
 
-/** Shows the supplied orb at once, then swaps in the live scene when the browser is idle and able. */
-export function HeroVisual({ projects }: { projects: Orbiter[] }) {
+/** Shows a still of the scene at once, then swaps in the live scene when the browser is idle and able. */
+export function HeroVisual({ name, projects }: { name: string; projects: Orbiter[] }) {
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -51,12 +51,12 @@ export function HeroVisual({ projects }: { projects: Orbiter[] }) {
   return (
     <div className="relative size-full" data-scene={live ? "live" : "static"}>
       <Image
-        src="/images/hero-orb.svg"
-        alt=""
+        src="/images/hero-portrait.webp"
+        alt={`Portrait of ${name} inside a glowing glass panel`}
         fill
         preload
         sizes="(min-width: 64rem) 55vw, 100vw"
-        className={`orb-mask object-cover transition-opacity duration-700 ${live ? "opacity-0" : "opacity-100"}`}
+        className={`object-contain transition-opacity duration-700 ${live ? "opacity-0" : "opacity-100"}`}
       />
       {enabled && (
         <ErrorBoundary fallback={null}>
@@ -66,7 +66,7 @@ export function HeroVisual({ projects }: { projects: Orbiter[] }) {
         </ErrorBoundary>
       )}
       {live && (
-        <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-meta text-muted">
+        <p aria-hidden className="pointer-events-none absolute inset-x-0 top-full text-center text-meta text-muted">
           {current ? (
             <Link tabIndex={-1} href={`/projects/${current.slug}`} className="glass inline-block rounded-full px-4 py-1.5 text-text">
               {current.name}: {current.category}
