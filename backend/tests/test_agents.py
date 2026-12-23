@@ -257,3 +257,21 @@ async def test_trace_is_stored(make_assistant):
 def test_tools_reject_bad_or_forbidden_calls(name, arguments, pf, retriever):
     with pytest.raises(ToolError):
         Toolbox(pf, retriever).call(name, arguments, ["get_project"])
+
+
+async def test_a_projects_other_name_is_explained_to_the_model(make_assistant):
+    llm = FakeLLM(
+        texts=[
+            "The passages do not contain any information about building SEFS or any project by that name [1].",
+            "NeuroFS, also called SEFS, groups files by meaning [1].",
+        ]
+    )
+    final, steps, _ = await collect(make_assistant(llm), "What was hard about building SEFS?")
+    assert final["answer"].startswith("NeuroFS, also called SEFS"), steps
+    assert "SEFS is another name for NeuroFS" in str(llm.prompts)
+
+
+async def test_an_honest_gap_about_a_project_is_kept(make_assistant):
+    honest = "The portfolio does not mention how many people use SquadSync [1]."
+    final, _, _ = await collect(make_assistant(FakeLLM(texts=[honest])), "How many people use SquadSync?")
+    assert final["answer"] == honest

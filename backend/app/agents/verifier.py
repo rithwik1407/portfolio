@@ -5,6 +5,7 @@ passages directly. It is deliberately strict: a false alarm costs some style, a 
 """
 
 import re
+from collections.abc import Iterable
 
 from app.agents.state import Evidence, Verification
 
@@ -56,8 +57,20 @@ def _known(term: str, corpus: str) -> bool:
     return re.search(rf"(?<![\w]){re.escape(term.lower())}(?!\w)", corpus) is not None
 
 
-def verify(answer: str, evidence: list[Evidence]) -> Verification:
-    corpus = " ".join(f"{e.title} {e.text} {e.url}" for e in evidence).lower()
+DENIAL = re.compile(
+    r"\b(?:do(?:es)? not|don't|doesn't|no) (?:\w+ ){0,3}?(?:information|mention|details?|record)\b", re.I
+)
+
+
+def denies_everything(answer: str, evidence: list[Evidence]) -> bool:
+    """True when the opening sentence says nothing is known, although known facts were supplied."""
+    opening = re.split(r"(?<=[.!?])\s+|\n+", answer.strip())[0]
+    return bool(DENIAL.search(opening)) and any(not e.missing for e in evidence)
+
+
+def verify(answer: str, evidence: list[Evidence], names: Iterable[str] = ()) -> Verification:
+    """`names` are other names of the projects in question. They may be repeated in the answer."""
+    corpus = " ".join([*(f"{e.title} {e.text} {e.url}" for e in evidence), *names]).lower()
     issues: list[str] = []
     numbers = {int(n) for n in CITATION.findall(answer)}
     if bad := [n for n in numbers if not 1 <= n <= len(evidence)]:

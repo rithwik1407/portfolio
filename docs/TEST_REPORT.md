@@ -7,9 +7,9 @@ Production build of the site, against the real API.
 
 | Check | Result |
 |---|---|
-| Backend tests, including pgvector on a real PostgreSQL | 92 passed |
+| Backend tests, including pgvector on a real PostgreSQL | 107 (104 run locally on 23 December 2026, the 3 pgvector tests run in CI) |
 | Frontend unit tests | 23 passed |
-| Browser tests, desktop and phone size | 87 passed, 1 skipped (the mobile menu test on desktop) |
+| Browser tests, desktop and phone size | 95 passed, 1 skipped (the mobile menu test on desktop) |
 | Type check, ESLint, Ruff | No errors |
 | `npm audit` for production packages | 0 vulnerabilities |
 | axe-core WCAG 2.2 AA, every page, dark and light, both sizes | 0 violations |
@@ -46,3 +46,12 @@ Production build of the site, against the real API.
 | The SquadSync link | The page answers, but its features were not tested | Open it once before sharing |
 
 **Verdict:** the code is ready to deploy. Call it production-ready after the live checks above.
+
+## Live site, 23 December 2026 (server awake)
+| Check | Result |
+| --- | --- |
+| Suggested question | 0.0 s on the server, stored answer |
+| New question about SquadSync | 0.9 s on the server, one Gemini call, every claim matched (18.8 s before the change, for a different question) |
+| Leave the page during an answer, then return | The answer was there |
+
+Each time is a single measurement. The first question after Render has put the server to sleep still waits about a minute.

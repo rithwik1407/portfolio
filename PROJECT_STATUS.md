@@ -1,6 +1,6 @@
 # Project status
 
-Updated 22 December 2026.
+Updated 23 December 2026.
 
 ## Milestones
 - [x] 1. Content model, architecture and design system
@@ -11,7 +11,9 @@ Updated 22 December 2026.
 - [x] 6. Audit, automated tests, CI and deployment files
 - [x] 7. Portfolio limited to SquadSync, Kubernetes IDS, Morning Pulse AI and NeuroFS
 - [x] 8. Résumé facts: education, certifications, volunteering, achievements and the PDF download
-- [ ] 9. First deployment and the live checks in docs/TEST_REPORT.md
+- [x] 9. First deployment: https://bitfolio-kappa.vercel.app
+- [x] 10. Faster assistant whose answers survive leaving the page
+- [ ] 11. UI redesign and remaining live checks in docs/TEST_REPORT.md
 
 ## Facts still needed (`npm run content:check`)
 - Personal contribution to Kubernetes IDS

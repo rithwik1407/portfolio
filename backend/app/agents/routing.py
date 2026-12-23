@@ -74,6 +74,16 @@ def find_projects(text: str, pf: Portfolio) -> list[str]:
     return sorted(found, key=lambda s: found[s])
 
 
+def other_names(text: str, pf: Portfolio) -> dict[str, str]:
+    """Names in the text that differ from the portfolio's own, such as {"SEFS": "NeuroFS"}."""
+    out: dict[str, str] = {}
+    for alias, slug in ALIASES.items():
+        project, match = pf.project(slug), re.search(rf"\b{re.escape(alias)}\b", text, re.I)
+        if project and match and alias not in project.name.lower():
+            out[match.group(0)] = project.name
+    return out
+
+
 def scores(question: str) -> dict[AgentName, int]:
     out: dict[AgentName, int] = {}
     for agent, patterns in PATTERNS.items():

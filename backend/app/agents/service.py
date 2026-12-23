@@ -25,6 +25,7 @@ from app.portfolio.schema import Portfolio
 
 log = logging.getLogger("bitfolio.assistant")
 HISTORY_TURNS = 8
+ANSWER_VERSION = 2  # raise this when prompts or checks change, so older stored answers are not reused
 CACHED_FIELDS = ("answer", "sources", "agents", "mode", "partial", "interview", "followUps")
 # The suggestions shown on the site. They are answered ahead of time, so a visitor's first click is instant.
 COMMON_QUESTIONS = [
@@ -93,7 +94,7 @@ class Assistant:
         if FOLLOW_UP.search(question) and not find_projects(question, self.pf):
             return None
         words = " ".join(re.findall(r"[\w+#]+", question.lower()))
-        return hashlib.sha256(f"{self.content_hash}|{words}".encode()).hexdigest() if words else None
+        return hashlib.sha256(f"{ANSWER_VERSION}|{self.content_hash}|{words}".encode()).hexdigest() if words else None
 
     def _recall(self, key: str | None) -> dict | None:
         if not key:

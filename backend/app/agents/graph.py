@@ -18,11 +18,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
 from app.agents import prompts
-from app.agents.routing import OWNER_OF, resolve_projects, route_by_rules
+from app.agents.routing import OWNER_OF, other_names, resolve_projects, route_by_rules
 from app.agents.specialists import SPECIALISTS, Specialist
 from app.agents.state import AgentName, AgentState, Evidence, Handoff, RoutePlan, Step, Verification
 from app.agents.tools import Toolbox, ToolError
-from app.agents.verifier import verify
+from app.agents.verifier import denies_everything, verify
 from app.interview.service import pick_for_chat
 from app.knowledge.chunks import Chunk
 from app.llm.base import LLMError, MeteredLLM, ToolCall
@@ -232,6 +232,7 @@ async def compose(state: AgentState, runtime: Runtime[Deps]) -> dict:
             prompts.conversation(state.get("history", []))
             + prompts.passages(evidence)
             + "\n"
+            + prompts.names_note(state["question"], d.portfolio)
             + prompts.question_block(state["question"])
         )
         if state.get("verification"):
@@ -269,7 +270,12 @@ async def verify_answer(state: AgentState, runtime: Runtime[Deps]) -> dict:
             "verification": Verification(passed=True, method="verbatim"),
             "steps": [_emit(runtime, "verifier", "check", "fixed or quoted text", since=t0)],
         }
-    result, attempts = verify(state["answer"], state["cited"]), state["attempts"] + 1
+    names = other_names(state["question"], runtime.context.portfolio)
+    result, attempts = verify(state["answer"], state["cited"], names), state["attempts"] + 1
+    # Asked about SEFS, a model may not see that it is NeuroFS and say that nothing is known.
+    if names and denies_everything(state["answer"], state["cited"]):
+        result.passed = False
+        result.issues.append("says nothing is known, although the passages describe this project")
     detail = "every claim matched" if result.passed else f"{len(result.issues)} unsupported"
     steps = [_emit(runtime, "verifier", "check", detail, "ok" if result.passed else "failed", t0)]
     if result.passed or attempts < 2:
