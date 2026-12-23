@@ -21,6 +21,7 @@ Updated 23 December 2026.
 - Dates and certificates for the achievements
 
 ## Decisions
+- Sharpness (23 December 2026): the 3D scene and landscape use the full screen density, up to 3x. Portraits and screenshots are served at quality 90. The portrait is limited by the owner's photo, about 800 pixels wide after the crop.
 - Speed (23 December 2026): clear questions use one Gemini call on the low-latency model, with a 9 second limit. Checked answers are kept in `answer_cache`, and the four suggested questions are prepared at start-up.
 - An answer continues on the server when the visitor leaves (`app/agents/jobs.py`). The browser asks again with the same `requestId` and replays it.
 - `content/` feeds both the site and the assistant, so they can't disagree.

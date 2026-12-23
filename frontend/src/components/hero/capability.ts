@@ -33,3 +33,6 @@ export function readEnvironment(): Environment {
     override: new URLSearchParams(location.search).get("scene"), // ?scene=on or ?scene=off, for testing
   };
 }
+
+/** Pixels drawn per CSS pixel: the screen's own density up to `limit`. Ordinary monitors are drawn at 1.5x and scaled down. */
+export const sceneDpr = (device: number, limit: number) => Math.min(limit, Math.max(1.5, device || 1));

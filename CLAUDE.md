@@ -21,7 +21,8 @@ Read `PROJECT_STATUS.md` before starting, and update it after every milestone.
 - Buttons use #7C4DEF, because white on #8B5CF6 misses the 4.5:1 contrast minimum.
 - Space Grotesk for headings, Inter for text, JetBrains Mono for technical labels.
 - Motion is subtle and always respects `prefers-reduced-motion`. Text is never hidden until JavaScript runs.
-- The 3D scene loads after the page is idle and only on capable devices. `hero-portrait.webp`, a still of that scene, covers everyone else. Render it again when the scene changes.
+- The 3D scene loads after the page is idle and only on capable devices. `hero-portrait.webp`, a still of that scene, covers everyone else. Render it again at 3x when the scene changes.
+- Everything is drawn at the screen's own resolution (`sceneDpr` in `capability.ts`). When a device is slow, drop particles first, never resolution below 2x.
 - The hero follows the owner's reference image and stays dark in both themes. Its figures are counted from `content/`.
 - The portrait is the owner's leaf-print shirt photo with a new background (his choice over the blazer photo). Never alter the face. Tech chips use neutral icons, not brand logos.
 

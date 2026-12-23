@@ -1,8 +1,9 @@
 "use client";
 
 import { useTexture } from "@react-three/drei";
-import { useEffect, useMemo } from "react";
-import { AdditiveBlending, Color, ShaderMaterial, SRGBColorSpace, type Texture } from "three";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { AdditiveBlending, Color, Matrix4, ShaderMaterial, SRGBColorSpace, Vector3, type Group, type Mesh, type Texture } from "three";
 
 export const PANEL = { width: 2.7, height: 3.9 };
 const MARGIN = 0.5; // room around the glass for its glow
@@ -55,26 +56,29 @@ const edgeFragment = /* glsl */ `
 
 // The photograph on a gently curved surface, so it turns with depth instead of like a flat card.
 const portraitVertex = /* glsl */ `
+  uniform mat4 uToPanel;
   varying vec2 vUv;
-  varying vec2 vPanel;
+  varying vec3 vPanel;
   float bump(vec2 at, vec2 centre, vec2 spread) { vec2 q = (at - centre) / spread; return exp(-dot(q, q)); }
   void main() {
     vUv = uv;
     vec3 p = position;
     p.z += 0.26 * bump(uv, vec2(0.49, 0.77), vec2(0.24, 0.27)) + 0.2 * bump(uv, vec2(0.49, 0.2), vec2(0.5, 0.42));
-    vPanel = p.xy;
+    vPanel = (uToPanel * modelMatrix * vec4(p, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`;
 const portraitFragment = /* glsl */ `
   uniform sampler2D uMap;
-  uniform vec3 uViolet, uBlue;
+  uniform vec3 uViolet, uBlue, uEye;
   varying vec2 vUv;
-  varying vec2 vPanel;
+  varying vec3 vPanel;
   ${roundedBox}
   void main() {
     vec4 photo = texture2D(uMap, vUv);
     vec2 half_ = vec2(${(PANEL.width / 2).toFixed(3)}, ${(PANEL.height / 2).toFixed(3)});
-    float d = roundedBox(vPanel + vec2(0.0, ${((PORTRAIT.height - PANEL.height) / 2 - SINK).toFixed(3)}), half_, 0.24);
+// Cut the photo where the visitor sees the glass end, whatever the angle.
+    vec2 seen = uEye.xy + (vPanel.xy - uEye.xy) * uEye.z / (uEye.z - vPanel.z);
+    float d = roundedBox(seen, half_, 0.24);
     float alpha = photo.a * (1.0 - smoothstep(-0.03, 0.0, d));
     if (alpha < 0.02) discard;
     // Light from the platform reaches the lower shirt only; the face keeps its own colours.
@@ -95,7 +99,7 @@ function createMaterials(map: Texture) {
     glass: new ShaderMaterial({ ...shared, vertexShader: flatVertex, fragmentShader: glassFragment, uniforms: { uViolet: violet(), uBlue: blue(), uDeep: { value: new Color("#0b0a1e") } } }),
     back: edge(0.4),
     front: edge(1, false), // stays visible across the shirt
-    portrait: new ShaderMaterial({ transparent: true, vertexShader: portraitVertex, fragmentShader: portraitFragment, uniforms: { uMap: { value: map }, uViolet: violet(), uBlue: blue() } }),
+    portrait: new ShaderMaterial({ transparent: true, vertexShader: portraitVertex, fragmentShader: portraitFragment, uniforms: { uMap: { value: map }, uToPanel: { value: new Matrix4() }, uEye: { value: new Vector3() }, uViolet: violet(), uBlue: blue() } }),
   };
 }
 
@@ -112,14 +116,23 @@ export function PortraitPanel() {
   });
   const materials = useMemo(() => createMaterials(map), [map]);
   useEffect(() => () => Object.values(materials).forEach((m) => m.dispose()), [materials]);
+  const panel = useRef<Group>(null);
+  const portrait = useRef<Mesh>(null);
+  useFrame(({ camera }) => {
+    const material = portrait.current?.material;
+    if (!panel.current || !(material instanceof ShaderMaterial)) return;
+    panel.current.updateWorldMatrix(true, false);
+    const toPanel = (material.uniforms.uToPanel!.value as Matrix4).copy(panel.current.matrixWorld).invert();
+    (material.uniforms.uEye!.value as Vector3).copy(camera.position).applyMatrix4(toPanel);
+  });
   const size: [number, number] = [PANEL.width + MARGIN * 2, PANEL.height + MARGIN * 2];
 
   return (
-    <group position={[0, 0.5, 0]} rotation={[0.02, -0.26, -0.1]}>
+    <group ref={panel} position={[0, 0.5, 0]} rotation={[0.02, -0.26, -0.1]}>
       <mesh position={[0.05, -0.03, -0.16]} material={materials.back} renderOrder={1}><planeGeometry args={size} /></mesh>
       <mesh material={materials.glass} renderOrder={2}><planeGeometry args={size} /></mesh>
       <group position={[0, 0, 0.1]} rotation={[0, 0.17, 0.05]}>
-        <mesh position={[0, (PORTRAIT.height - PANEL.height) / 2 - SINK, 0]} material={materials.portrait} renderOrder={3}>
+        <mesh ref={portrait} position={[0, (PORTRAIT.height - PANEL.height) / 2 - SINK, 0]} material={materials.portrait} renderOrder={3}>
           <planeGeometry args={[PORTRAIT.width, PORTRAIT.height, 40, 52]} />
         </mesh>
       </group>

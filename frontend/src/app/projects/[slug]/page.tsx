@@ -104,7 +104,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <section className="border-t border-line py-14">
             <h2 className="mb-8 text-3xl">Screenshots</h2>
             <div className="grid gap-6 lg:grid-cols-2">
-              {p.screenshots.map((s) => <Image key={s.src} src={s.src} alt={s.alt} width={1440} height={900} sizes="(min-width: 64rem) 37rem, 100vw" className="w-full rounded-2xl border border-line" />)}
+              {p.screenshots.map((s) => <Image key={s.src} src={s.src} alt={s.alt} width={1440} height={900} quality={90} sizes="(min-width: 64rem) 37rem, 100vw" className="w-full rounded-2xl border border-line" />)}
             </div>
           </section>
         )}

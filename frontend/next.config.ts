@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The content folder is shared with the backend and sits next to this app.
   outputFileTracingRoot: root,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], qualities: [75, 90] },
   turbopack: {
     root,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },

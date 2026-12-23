@@ -55,6 +55,7 @@ export function HeroVisual({ name, projects }: { name: string; projects: Orbiter
         alt={`Portrait of ${name} inside a glowing glass panel`}
         fill
         preload
+        quality={90}
         sizes="(min-width: 64rem) 55vw, 100vw"
         className={`object-contain transition-opacity duration-700 ${live ? "opacity-0" : "opacity-100"}`}
       />

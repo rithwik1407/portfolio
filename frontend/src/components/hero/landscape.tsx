@@ -6,10 +6,13 @@ const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-const hash = (x: number, y: number) => {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
+// Random values on a 128 by 128 grid, prepared once because the mountains read them millions of times.
+const SIZE = 128;
+const lattice = Float32Array.from({ length: SIZE * SIZE }, (_, i) => {
+  const value = Math.sin((i % SIZE) * 127.1 + Math.floor(i / SIZE) * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+});
+const hash = (x: number, y: number) => lattice[(y & (SIZE - 1)) * SIZE + (x & (SIZE - 1))]!;
 function noise(x: number, y: number) {
   const [ix, iy] = [Math.floor(x), Math.floor(y)];
   const [fx, fy] = [smooth(0, 1, x - ix), smooth(0, 1, y - iy)];
@@ -20,42 +23,66 @@ function noise(x: number, y: number) {
 const ridge = (x: number, y: number) =>
   (1 - Math.abs(noise(x, y) * 2 - 1)) * 0.6 + (1 - Math.abs(noise(x * 2.3 + 7, y * 2.3) * 2 - 1)) * 0.28 + noise(x * 6, y * 6) * 0.12 + noise(x * 13, y * 13) * 0.035;
 
-/** Mountains on both sides with a valley between them, drawn once as small shaded facets. */
-function drawMountains(c: CanvasRenderingContext2D, width: number, height: number) {
-  const COLUMNS = Math.min(440, Math.max(140, Math.round(width / 3.5)));
-  const ROWS = Math.round(COLUMNS / 4);
-  const point = (col: number, row: number) => {
-    const across = -0.04 + (col / COLUMNS) * 1.08;
-    const near = row / ROWS;
-    const side = Math.max(smooth(0.3, 0.0, across) ** 1.5 * 0.86, smooth(0.66, 1.0, across) ** 1.3 * 1.15);
-    const lift = ridge(across * 6.5 + near * 0.6, near * 4 + 2) * 0.6 * side * Math.min(1, 0.45 + width / 2200);
-    return { x: across * width, y: height * (0.68 + near * 0.5 - lift), lift, across, side };
-  };
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLUMNS; col++) {
-      const [a, b, d, e] = [point(col, row), point(col + 1, row), point(col, row + 1), point(col + 1, row + 1)];
-      const side = Math.max(a.side, b.side);
-      if (side < 0.004) continue;
+/**
+ * Mountains on both sides with a valley between them. Every column of screen pixels is drawn from far to near
+ * with blended light and soft edges, so the slopes stay smooth at any resolution. `width` and `height` are real pixels.
+ * The work is split into short slices, so the page stays responsive. Resolves to false when `stop` is aborted.
+ */
+async function drawMountains(c: CanvasRenderingContext2D, width: number, height: number, cssWidth: number, stop: AbortSignal) {
+  const image = c.createImageData(width, height);
+  const out = image.data;
+  const ROWS = 150;
+  const peaks = Math.min(6.5, 2.6 + cssWidth / 370); // fewer, wider peaks on a narrow screen
+  const scale = 0.6 * Math.min(1, 0.45 + cssWidth / 2200);
+  const step = 0.0022; // how far apart the slope is measured
+  const sideAt = (x: number) => Math.max(smooth(0.3, 0, x) ** 1.5 * 0.86, smooth(0.66, 1, x) ** 1.3 * 1.15);
+
+  let sliceStart = performance.now();
+  for (let px = 0; px < width; px++) {
+    if (performance.now() - sliceStart > 7) {
+      await new Promise((resume) => setTimeout(resume));
+      if (stop.aborted) return false;
+      sliceStart = performance.now();
+    }
+    const x = px / width;
+    const side = sideAt(x);
+    if (side < 0.002) continue;
+    const beside = sideAt(x + step);
+    const inward = x < 0.5 ? 1 : -1;
+    const cool = smooth(0.1, 0.9, x);
+    const solid = Math.min(1, side * 14);
+    let [lastY, lastLight, lastLift] = [0, 0, 0];
+    for (let row = 0; row <= ROWS; row++) {
+      const near = row / ROWS;
+      const lift = ridge(x * peaks + near * 0.6, near * 4 + 2) * scale * side;
+      const next = ridge((x + step) * peaks + near * 0.6, near * 4 + 2) * scale * beside;
       // The light stands in the valley, so slopes that look inwards catch it and ridge lines glow.
-      const slope = (a.across < 0.5 ? 1 : -1) * (a.lift - b.lift + d.lift - e.lift) * COLUMNS * 0.115;
-      const crest = Math.max(0, a.lift - d.lift) * 9;
-      const light = Math.min(1, Math.max(0, slope * 0.55 + crest * 0.35)) ** 1.7 * (1 - 0.75 * (row / ROWS));
-      const cool = smooth(0.1, 0.9, a.across);
-      const solid = Math.min(1, side * 14);
-      c.fillStyle = `rgb(${5 + light * (150 - 50 * cool)} ${4 + light * (62 + 34 * cool)} ${12 + light * 235} / ${solid})`;
-      c.beginPath();
-      c.moveTo(a.x - 0.4, a.y);
-      c.lineTo(b.x + 0.4, b.y);
-      c.lineTo(e.x + 0.4, e.y + 0.8);
-      c.lineTo(d.x - 0.4, d.y + 0.8);
-      c.closePath();
-      c.fill();
+      const slope = (inward * (lift - next)) / step;
+      const crest = row ? Math.max(0, lastLift - lift) * ROWS : 0;
+      const light = Math.min(1, Math.max(0, slope * 0.13 * (6.5 / peaks) + crest * 0.055)) ** 1.6 * (1 - 0.75 * near);
+      const y = height * (0.68 + near * 0.5 - lift);
+      if (row && y > lastY) {
+        for (let py = Math.max(0, Math.floor(lastY)); py < Math.min(height, Math.ceil(y)); py++) {
+          const blend = Math.min(1, Math.max(0, (py + 0.5 - lastY) / (y - lastY)));
+          const glow = lastLight + (light - lastLight) * blend;
+          const cover = Math.min(1, py + 1 - lastY); // the top pixel is only partly covered
+          const at = (py * width + px) * 4;
+          const under = out[at + 3]! ? 1 - cover : 0;
+          out[at] = (5 + glow * (150 - 50 * cool)) * (1 - under) + out[at]! * under;
+          out[at + 1] = (4 + glow * (62 + 34 * cool)) * (1 - under) + out[at + 1]! * under;
+          out[at + 2] = (12 + glow * 235) * (1 - under) + out[at + 2]! * under;
+          out[at + 3] = Math.max(out[at + 3]!, 255 * solid * cover);
+        }
+      }
+      [lastY, lastLight, lastLift] = [y, light, lift];
     }
   }
+  c.putImageData(image, 0, 0);
+  return true;
 }
 
 function drawWave(c: CanvasRenderingContext2D, width: number, height: number, time: number) {
-  const columns = Math.min(150, Math.round(width / 9));
+  const columns = Math.min(170, Math.max(72, Math.round(width / 8)));
   for (let row = 0; row < 24; row++) {
     const near = row / 24;
     for (let col = 0; col <= columns; col++) {
@@ -82,6 +109,7 @@ export function Landscape() {
     const mountains = document.createElement("canvas");
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let [width, height, frame, last, onScreen] = [0, 0, 0, 0, true];
+    let drawing = new AbortController();
 
     const paint = (now: number) => {
       c.clearRect(0, 0, width, height);
@@ -100,16 +128,19 @@ export function Landscape() {
       else if (onScreen && !document.hidden) frame = requestAnimationFrame(loop);
     };
     const resize = () => {
-      const ratio = Math.min(devicePixelRatio, 1.5);
+      const ratio = Math.min(3, Math.max(1.5, devicePixelRatio));
       if (canvas.clientWidth === width && canvas.clientHeight === height) return;
       [width, height] = [canvas.clientWidth, canvas.clientHeight];
       for (const target of [canvas, mountains]) {
-        target.width = width * ratio;
-        target.height = height * ratio;
-        target.getContext("2d")?.scale(ratio, ratio);
+        target.width = Math.round(width * ratio);
+        target.height = Math.round(height * ratio);
       }
+      c.scale(ratio, ratio);
       const brush = mountains.getContext("2d");
-      if (brush) drawMountains(brush, width, height);
+      drawing.abort();
+      drawing = new AbortController();
+      if (brush && mountains.width && mountains.height)
+        void drawMountains(brush, mountains.width, mountains.height, width, drawing.signal).then((done) => done && paint(last || 4000));
       paint(last || 4000);
     };
     const sizes = new ResizeObserver(resize);
@@ -123,6 +154,7 @@ export function Landscape() {
     still.addEventListener("change", update);
     return () => {
       cancelAnimationFrame(frame);
+      drawing.abort();
       sizes.disconnect();
       visibility.disconnect();
       document.removeEventListener("visibilitychange", update);

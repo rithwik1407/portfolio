@@ -1,11 +1,12 @@
 "use client";
 
-import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import type { Group } from "three";
 import { MathUtils } from "three";
+import { sceneDpr } from "../capability";
 import { Particles } from "./particles";
 import { Platform } from "./platform";
 import { PortraitPanel } from "./portrait-panel";
@@ -26,6 +27,7 @@ export default function Scene({ projects, active, onActive, onReady, onLost }: P
   const [visible, setVisible] = useState(true);
   const [compact] = useState(() => matchMedia("(max-width: 48rem), (pointer: coarse)").matches);
   const [detail, setDetail] = useState(1);
+  const [sharpness, setSharpness] = useState(() => sceneDpr(devicePixelRatio, 3));
   const router = useRouter();
 
   // Render only while the scene is on screen and the tab is in front.
@@ -48,9 +50,9 @@ export default function Scene({ projects, active, onActive, onReady, onLost }: P
     <div ref={wrapper} className="size-full">
       <Canvas
         frameloop={visible ? "always" : "never"}
-        dpr={[1, compact ? 1.5 : 1.75]}
+        dpr={sharpness}
         camera={{ fov: 38, position: [0, 0, 8.4] }}
-        gl={{ alpha: true, antialias: !compact, powerPreference: "low-power" }}
+        gl={{ alpha: true, antialias: true, powerPreference: "default" }}
         style={{ touchAction: "pan-y", cursor: active ? "pointer" : "auto" }}
         onCreated={({ gl }) =>
           gl.domElement.addEventListener("webglcontextlost", (event) => {
@@ -59,8 +61,13 @@ export default function Scene({ projects, active, onActive, onReady, onLost }: P
           })
         }
       >
-        <PerformanceMonitor onDecline={() => setDetail(0.45)} flipflops={2} />
-        <AdaptiveDpr />
+        {/* A slow device first loses some dust. Resolution never drops below 2x, where edges start to look jagged. */}
+        <PerformanceMonitor
+          onDecline={() => {
+            if (detail === 1) setDetail(0.45);
+            else setSharpness(sceneDpr(devicePixelRatio, 2));
+          }}
+        />
         <ambientLight intensity={0.55} color="#b9b4ff" />
         <pointLight position={[-4, 3, 4]} intensity={42} color="#8b5cf6" />
         <pointLight position={[4, -2, 3]} intensity={30} color="#22d3ee" />

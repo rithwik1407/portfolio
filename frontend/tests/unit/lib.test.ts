@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildMessage, validate } from "@/components/contact/contact";
-import { shouldRender3D, type Environment } from "@/components/hero/capability";
+import { sceneDpr, shouldRender3D, type Environment } from "@/components/hero/capability";
 import { ask, AssistantError, ConnectionLost, readEvents, type ChatEvent } from "@/lib/assistant";
 
 const able: Environment = { reducedMotion: false, saveData: false, memory: 8, cores: 8, webgl: true, override: null };
@@ -72,5 +72,11 @@ describe("assistant client", () => {
     const refused = await collect(ask(request, signal)).catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(AssistantError);
     expect(refused, "a refused question must not be retried").not.toBeInstanceOf(ConnectionLost);
+  });
+});
+
+describe("3D sharpness", () => {
+  it("uses the full resolution of phone and laptop screens", () => {
+    expect([sceneDpr(3, 3), sceneDpr(2, 3), sceneDpr(1, 3), sceneDpr(4, 3)]).toEqual([3, 2, 1.5, 3]);
   });
 });

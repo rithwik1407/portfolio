@@ -17,7 +17,7 @@ export default function About() {
     <>
       <PageHeader
         title="About me"
-        aside={<Image src="/images/rithwik-portrait.webp" alt={`${profile.name}, smiling`} width={880} height={1100} sizes="(min-width: 64rem) 26rem, 90vw" className="w-full max-w-sm rounded-3xl border border-violet/40 shadow-[0_0_70px_var(--glow)] lg:justify-self-end" />}
+        aside={<Image src="/images/rithwik-portrait.webp" alt={`${profile.name}, smiling`} width={880} height={1100} quality={90} sizes="(min-width: 64rem) 26rem, 90vw" className="w-full max-w-sm rounded-3xl border border-violet/40 shadow-[0_0_70px_var(--glow)] lg:justify-self-end" />}
       >
         {profile.about.map((p) => <p key={p} className="mt-4 first:mt-0">{p}</p>)}
       </PageHeader>
