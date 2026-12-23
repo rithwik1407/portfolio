@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import type { Group } from "three";
 import { MathUtils } from "three";
+import { onStage } from "@/lib/on-stage";
 import { sceneDpr } from "../capability";
 import { Particles } from "./particles";
 import { Platform } from "./platform";
@@ -30,21 +31,7 @@ export default function Scene({ projects, active, onActive, onReady, onLost }: P
   const [sharpness, setSharpness] = useState(() => sceneDpr(devicePixelRatio, 3));
   const router = useRouter();
 
-  // Render only while the scene is on screen and the tab is in front.
-  useEffect(() => {
-    let onScreen = true;
-    const update = () => setVisible(onScreen && !document.hidden);
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen = entry?.isIntersecting ?? true;
-      update();
-    });
-    if (wrapper.current) observer.observe(wrapper.current);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
+  useEffect(() => (wrapper.current ? onStage(wrapper.current, setVisible) : undefined), []);
 
   return (
     <div ref={wrapper} className="size-full">

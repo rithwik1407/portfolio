@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { onStage } from "@/lib/on-stage";
 import { facing, onSphere, rotate, type Vector } from "@/lib/sphere";
 import type { SkillCategory } from "./skills";
 
@@ -12,9 +13,8 @@ function place(point: Vector, yaw: number, pitch: number) {
   const [x, y, z] = rotate(point, yaw, pitch);
   const near = (z + 1) / 2;
   return {
-    left: `${(50 + x * 40).toFixed(2)}%`,
-    top: `${(50 + y * 42).toFixed(2)}%`,
-    transform: `translate(-50%, -50%) scale(${(0.66 + near * 0.46).toFixed(3)})`,
+    // cqw is a share of the globe's width. Moving with transform alone spares the browser a new layout every frame.
+    transform: `translate(calc(${(x * 40).toFixed(2)}cqw - 50%), calc(${(y * 42).toFixed(2)}cqw - 50%)) scale(${(0.66 + near * 0.46).toFixed(3)})`,
     opacity: (0.16 + near ** 1.6 * 0.84).toFixed(3),
     zIndex: String(Math.round(near * 100)),
   };
@@ -66,16 +66,15 @@ export function SkillGlobe({ categories, category, skill, onPick }: {
       glow.addColorStop(1, "rgb(56 120 248 / 0)");
       c.fillStyle = glow;
       c.fillRect(0, 0, size, size);
+      // Pieces with a similar distance share one stroke, which is far cheaper than drawing each alone.
+      const shades = Array.from({ length: 6 }, () => new Path2D());
       const line = (at: (t: number) => Vector) => {
         let before = rotate(at(0), yaw, pitch);
         for (let i = 1; i <= 48; i++) {
           const point = rotate(at(i / 48), yaw, pitch);
-          const near = (point[2] + 1) / 2;
-          c.strokeStyle = `rgb(${Math.round(139 - near * 60)} ${Math.round(92 + near * 100)} 246 / ${(0.07 + near * 0.3).toFixed(3)})`;
-          c.beginPath();
-          c.moveTo(middle + before[0] * radius, middle + before[1] * radius);
-          c.lineTo(middle + point[0] * radius, middle + point[1] * radius);
-          c.stroke();
+          const shade = shades[Math.min(5, Math.floor((point[2] + 1) * 3))]!;
+          shade.moveTo(middle + before[0] * radius, middle + before[1] * radius);
+          shade.lineTo(middle + point[0] * radius, middle + point[1] * radius);
           before = point;
         }
       };
@@ -88,6 +87,11 @@ export function SkillGlobe({ categories, category, skill, onPick }: {
         const ring = Math.sqrt(1 - y * y);
         line((t) => [Math.cos(t * Math.PI * 2) * ring, y, Math.sin(t * Math.PI * 2) * ring]);
       }
+      shades.forEach((shade, i) => {
+        const near = (i + 0.5) / 6;
+        c.strokeStyle = `rgb(${Math.round(139 - near * 60)} ${Math.round(92 + near * 100)} 246 / ${(0.07 + near * 0.3).toFixed(3)})`;
+        c.stroke(shade);
+      });
     };
     const tick = (now: number) => {
       const seconds = Math.min(0.05, (now - last) / 1000);
@@ -107,10 +111,10 @@ export function SkillGlobe({ categories, category, skill, onPick }: {
       }
       paint();
       const resting = !goal && !grab && still.matches && Math.abs(speed) + Math.abs(lift) < 0.004;
-      frame = onScreen && !document.hidden && !resting ? requestAnimationFrame(tick) : 0;
+      frame = onScreen && !resting ? requestAnimationFrame(tick) : 0;
     };
     const wake = () => {
-      if (frame || !onScreen || document.hidden) return;
+      if (frame || !onScreen) return;
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
@@ -155,19 +159,16 @@ export function SkillGlobe({ categories, category, skill, onPick }: {
     el.addEventListener("pointercancel", up);
     el.addEventListener("pointerleave", leave);
     el.addEventListener("click", click, true);
-    document.addEventListener("visibilitychange", wake);
     const sizes = new ResizeObserver(paint);
     sizes.observe(el);
-    const visibility = new IntersectionObserver(([entry]) => {
-      onScreen = entry?.isIntersecting ?? false;
+    const leaveStage = onStage(el, (now) => {
+      onScreen = now;
       wake();
     });
-    visibility.observe(el);
     return () => {
       cancelAnimationFrame(frame);
       sizes.disconnect();
-      visibility.disconnect();
-      document.removeEventListener("visibilitychange", wake);
+      leaveStage();
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
@@ -179,7 +180,7 @@ export function SkillGlobe({ categories, category, skill, onPick }: {
 
   return (
     <div className="mx-auto w-full max-w-[34rem]">
-      <div ref={box} aria-hidden data-globe className="relative aspect-square cursor-grab touch-pan-y overflow-clip select-none active:cursor-grabbing">
+      <div ref={box} aria-hidden data-globe className="@container relative aspect-square cursor-grab touch-pan-y overflow-clip select-none active:cursor-grabbing">
         <canvas ref={canvas} className="absolute inset-0 size-full" />
         {items.map((item) => (
           <button
@@ -191,7 +192,7 @@ export function SkillGlobe({ categories, category, skill, onPick }: {
             data-group={item.category === category || undefined}
             style={place(item.point, START.yaw, START.pitch)}
             onClick={() => { aim.current(item.point); onPick(item.category, item.name); }}
-            className="absolute rounded-full border border-transparent px-3 py-1.5 font-display text-[clamp(0.85rem,2.6vw,1.15rem)] font-medium whitespace-nowrap text-text hover:border-violet data-group:text-violet-text data-on:border-cyan data-on:bg-action data-on:text-white"
+            className="absolute top-1/2 left-1/2 rounded-full border border-transparent px-3 py-1.5 font-display text-[clamp(0.85rem,2.6vw,1.15rem)] font-medium whitespace-nowrap text-text hover:border-violet data-group:text-violet-text data-on:border-cyan data-on:bg-action data-on:text-white"
           >
             {item.name}
           </button>

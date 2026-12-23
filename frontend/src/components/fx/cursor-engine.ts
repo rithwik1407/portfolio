@@ -1,6 +1,7 @@
 import { crystalCursors, RESTING, ROLL, tiltIndex, type CrystalCursors } from "./crystal";
 
 const TRAIL_MS = 240;
+const REST_MS = 1400; // the light fades after this long without movement
 const HOLD_DELAY = 250;
 const HOLD_MS = 850;
 const ROLL_MS = 420;
@@ -161,6 +162,7 @@ export class CursorEngine {
   private wake() {
     if (this.frame) return;
     this.last = performance.now();
+    this.canvas.style.display = "";
     this.frame = requestAnimationFrame(this.tick);
   }
 
@@ -172,8 +174,9 @@ export class CursorEngine {
     this.stayOnTop();
     this.advance(seconds, now);
     this.paint(now);
-    const busy = this.shards.length || this.rings.length || this.trail.length > 1 || this.downAt || now - this.rollAt < ROLL_MS + 50 || now - this.movedAt < 500 || (!this.inside && this.strength > 0.01);
+    const busy = this.shards.length || this.rings.length || this.trail.length > 1 || this.downAt || now - this.rollAt < ROLL_MS + 50 || now - this.movedAt < REST_MS || this.strength > 0.01;
     this.frame = busy ? requestAnimationFrame(this.tick) : 0;
+    if (!busy) this.canvas.style.display = "none"; // an idle full-screen layer would still cost battery
   };
 
   /** Dialogs open in the browser's top layer, so the canvas joins it and moves above each new one. */
@@ -185,8 +188,10 @@ export class CursorEngine {
     this.canvas.showPopover();
   }
 
+  private lit = (now: number) => this.inside && (now - this.movedAt < REST_MS || this.downAt > 0);
+
   private advance(seconds: number, now: number) {
-    this.strength += ((this.inside ? 1 : 0) - this.strength) * (1 - Math.exp(-seconds * 10));
+    this.strength += ((this.lit(now) ? 1 : 0) - this.strength) * (1 - Math.exp(-seconds * 10));
     this.trail = this.trail.filter((p) => now - p.at < TRAIL_MS);
     if (this.inside && now - this.movedAt < 40) this.trail.push({ x: this.x, y: this.y, at: now });
     this.rings = this.rings.filter((r) => ((r.radius += r.speed * seconds), (r.life -= seconds * 1.8) > 0));

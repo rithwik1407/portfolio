@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onStage } from "@/lib/on-stage";
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -102,20 +103,19 @@ function drawWave(c: CanvasRenderingContext2D, width: number, height: number, ti
 /** Decorative scenery behind the hero. It rests when off screen, and stays still with reduced motion. */
 export function Landscape() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const hills = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
     const c = canvas?.getContext("2d");
-    if (!canvas || !c) return;
-    const mountains = document.createElement("canvas");
+    const mountains = hills.current; // a canvas of its own: it is drawn once, while the wave moves
+    if (!canvas || !c || !mountains) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    let [width, height, frame, last, onScreen] = [0, 0, 0, 0, true];
+    let [width, height, frame, last, running] = [0, 0, 0, 0, false];
     let drawing = new AbortController();
 
     const paint = (now: number) => {
-      if (!canvas.width || !canvas.height) return; // hidden, or leaving the page
       c.clearRect(0, 0, width, height);
       drawWave(c, width, height, now / 1000);
-      c.drawImage(mountains, 0, 0, width, height);
     };
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
@@ -126,7 +126,7 @@ export function Landscape() {
     const update = () => {
       cancelAnimationFrame(frame);
       if (still.matches) paint(4000);
-      else if (onScreen && !document.hidden) frame = requestAnimationFrame(loop);
+      else if (running) frame = requestAnimationFrame(loop);
     };
     const resize = () => {
       const ratio = Math.min(3, Math.max(1.5, devicePixelRatio));
@@ -141,26 +141,28 @@ export function Landscape() {
       drawing.abort();
       drawing = new AbortController();
       if (brush && mountains.width && mountains.height)
-        void drawMountains(brush, mountains.width, mountains.height, width, drawing.signal).then((done) => done && paint(last || 4000));
+        void drawMountains(brush, mountains.width, mountains.height, width, drawing.signal);
       paint(last || 4000);
     };
     const sizes = new ResizeObserver(resize);
-    const visibility = new IntersectionObserver(([entry]) => {
-      onScreen = entry?.isIntersecting ?? true;
+    const leave = onStage(canvas, (now) => {
+      running = now;
       update();
     });
     sizes.observe(canvas);
-    visibility.observe(canvas);
-    document.addEventListener("visibilitychange", update);
     still.addEventListener("change", update);
     return () => {
       cancelAnimationFrame(frame);
       drawing.abort();
       sizes.disconnect();
-      visibility.disconnect();
-      document.removeEventListener("visibilitychange", update);
+      leave();
       still.removeEventListener("change", update);
     };
   }, []);
-  return <canvas ref={ref} aria-hidden data-landscape className="absolute inset-x-0 bottom-0 h-[24rem] w-full lg:h-[46%]" />;
+  return (
+    <div aria-hidden data-landscape className="absolute inset-x-0 bottom-0 h-[24rem] lg:h-[46%]">
+      <canvas ref={ref} className="absolute inset-0 size-full" />
+      <canvas ref={hills} className="absolute inset-0 size-full" />
+    </div>
+  );
 }

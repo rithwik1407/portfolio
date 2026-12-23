@@ -137,7 +137,7 @@ export function CommandBar({ data }: { data: CommandData }) {
       ref={dialog}
       aria-label="Search and commands"
       onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
-      className="command-bar no-print m-0 mx-auto mt-[min(16vh,9rem)] w-[min(100%-2rem,38rem)] max-w-none overflow-clip rounded-3xl border border-violet/50 bg-surface p-0 text-text shadow-[0_30px_120px_-20px_var(--glow)] backdrop:bg-black/60 backdrop:backdrop-blur-[3px]"
+      className="command-bar no-print m-0 mx-auto mt-[min(16vh,9rem)] w-[min(100%-2rem,38rem)] max-w-none overflow-clip rounded-3xl border border-violet/50 bg-surface p-0 text-text shadow-[0_30px_120px_-20px_var(--glow)] backdrop:bg-black/75"
     >
       <div className="flex items-center gap-3 border-b border-line px-5">
         <Icon name="search" className="text-violet-text" />
