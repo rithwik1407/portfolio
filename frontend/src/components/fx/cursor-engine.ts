@@ -54,12 +54,9 @@ export class CursorEngine {
       on("click", (e) => { if (e.detail) this.burst(e.clientX, e.clientY, 1); });
       return;
     }
-    void crystalCursors().then((cursors) => {
-      if (signal.aborted) return;
-      this.cursors = cursors;
-      document.documentElement.style.setProperty("--crystal", cursors.tilt[RESTING]!);
-      document.documentElement.dataset.cursor = "crystal";
-    });
+    this.cursors = crystalCursors();
+    document.documentElement.style.setProperty("--crystal", this.cursors.tilt[RESTING]!);
+    document.documentElement.dataset.cursor = "crystal";
     on("pointermove", (e) => this.move(e));
     on("pointerdown", (e) => this.press(e));
     on("pointerup", () => this.release());

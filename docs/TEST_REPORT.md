@@ -9,7 +9,7 @@ Production build of the site, against the real API.
 |---|---|
 | Backend tests, including pgvector on a real PostgreSQL | 107 (104 run locally on 23 December 2026, the 3 pgvector tests run in CI) |
 | Frontend unit tests | 23 passed |
-| Browser tests, desktop and phone size | 104 passed, 2 skipped (the mobile menu test on desktop) |
+| Browser tests, desktop and phone size | 104 passed, 2 skipped (the mobile menu test on desktop, the cursor test on phones) |
 | Type check, ESLint, Ruff | No errors |
 | `npm audit` for production packages | 0 vulnerabilities |
 | axe-core WCAG 2.2 AA, every page, dark and light, both sizes | 0 violations |

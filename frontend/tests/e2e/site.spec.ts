@@ -321,7 +321,7 @@ test("command bar: keyboard, search, navigation and accessibility", async ({ pag
 });
 
 test("command bar changes the theme and hands questions to the assistant", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?scene=off");
   await page.keyboard.press("Control+k");
   const box = page.getByRole("combobox", { name: "Search pages, projects and commands" });
   await box.fill("light theme");
@@ -351,7 +351,7 @@ test("skills globe: a choice opens the matching skill, and a drag doesn't", asyn
 
 test("crystal cursor: on with a mouse, rests when idle, and can be switched off", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones have no cursor");
-  await page.goto("/");
+  await page.goto("/?scene=off");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-cursor", "crystal");
   await page.mouse.move(200, 300);

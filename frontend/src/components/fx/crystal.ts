@@ -76,7 +76,8 @@ function drawBeam(c: CanvasRenderingContext2D) {
 
 /** One picture as a CSS cursor value, sharp on ordinary and high-density screens. */
 function toCursor(draw: (c: CanvasRenderingContext2D) => void, x: number, y: number, fallback: string) {
-  const urls = [1, 2, 3].map((density) => {
+  const densities = [...new Set([1, Math.min(3, Math.max(2, Math.ceil(devicePixelRatio || 1)))])];
+  const urls = densities.map((density) => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = SIZE * density;
     const c = canvas.getContext("2d")!;
@@ -84,7 +85,7 @@ function toCursor(draw: (c: CanvasRenderingContext2D) => void, x: number, y: num
     draw(c);
     return canvas.toDataURL();
   });
-  const sharp = `image-set(${urls.map((url, i) => `url("${url}") ${i + 1}x`).join(", ")}) ${x} ${y}, ${fallback}`;
+  const sharp = `image-set(${urls.map((url, i) => `url("${url}") ${densities[i]}x`).join(", ")}) ${x} ${y}, ${fallback}`;
   for (const src of urls) void preload(src);
   return CSS.supports("cursor", sharp) ? sharp : `url("${urls[0]}") ${x} ${y}, ${fallback}`;
 }
@@ -101,21 +102,35 @@ function preload(src: string) {
 export const TURNS = 7;
 export const TIPS = 3;
 export const ROLL = 14;
+const REST_TURN = 0.12;
 export type CrystalCursors = { tilt: string[]; roll: string[]; beam: string };
 
 let ready: CrystalCursors | null = null;
-/** Draws every pose once per visit, a few at a time so the page stays responsive. */
-export async function crystalCursors(): Promise<CrystalCursors> {
+/**
+ * The arrow is usable at once, in its resting pose. The other poses are drawn one at a time afterwards, so neither the
+ * page nor a slow computer has to wait for them.
+ */
+export function crystalCursors(): CrystalCursors {
   if (ready) return ready;
-  const arrow = async (turn: number, tip: number) => {
-    await new Promise((resume) => setTimeout(resume));
-    return toCursor((c) => drawArrow(c, turn, tip), TIP, TIP, "auto");
+  const arrow = (turn: number, tip: number) => toCursor((c) => drawArrow(c, turn, tip), TIP, TIP, "auto");
+  const resting = arrow(REST_TURN, 0);
+  const cursors = (ready = {
+    tilt: Array<string>(TURNS * TIPS).fill(resting),
+    roll: Array<string>(ROLL).fill(resting),
+    beam: toCursor(drawBeam, 16, 16, "text"),
+  });
+  const jobs = [
+    ...cursors.roll.map((_, i) => () => { cursors.roll[i] = arrow(REST_TURN + ((i + 1) / ROLL) * Math.PI * 2, 0); }),
+    ...cursors.tilt.map((_, i) => () => {
+      if (i !== RESTING) cursors.tilt[i] = arrow((((i % TURNS) - 3) / 3) * 0.95 + REST_TURN, (Math.floor(i / TURNS) - 1) * 0.4);
+    }),
+  ];
+  const next = () => {
+    jobs.pop()?.();
+    if (jobs.length) setTimeout(next, 8);
   };
-  const tilt: string[] = [];
-  for (let t = 0; t < TIPS; t++) for (let i = 0; i < TURNS; i++) tilt.push(await arrow(((i - 3) / 3) * 0.95 + 0.12, (t - 1) * 0.4));
-  const roll: string[] = [];
-  for (let i = 0; i < ROLL; i++) roll.push(await arrow(0.12 + ((i + 1) / ROLL) * Math.PI * 2, 0));
-  return (ready = { tilt, roll, beam: toCursor(drawBeam, 16, 16, "text") });
+  setTimeout(next, 8);
+  return ready;
 }
 
 /** Which tilt picture suits a speed in pixels per millisecond. */
