@@ -1,5 +1,6 @@
 """Gemini through the official google-genai SDK, with a timeout and fallback models."""
 
+import asyncio
 import logging
 
 from google import genai
@@ -27,22 +28,25 @@ class GeminiLLM:
         self._client = client or _client(settings)
         fallbacks = [x.strip() for x in settings.gemini_fallback_models.split(",") if x.strip()]
         self.models = list(dict.fromkeys([settings.gemini_model, *fallbacks]))
-        self._thinking = settings.gemini_thinking_level
+        self._seconds = settings.gemini_call_seconds
 
     async def _generate(self, system: str, prompt: str, **config) -> tuple[types.GenerateContentResponse, int]:
         last = "no model configured"
         for model in self.models:
             try:
-                response = await self._client.aio.models.generate_content(
-                    model=model,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system,
-                        max_output_tokens=2048,
-                        thinking_config=types.ThinkingConfig(thinking_level=self._thinking),
-                        **config,
-                    ),
-                )
+                async with asyncio.timeout(self._seconds):
+                    response = await self._client.aio.models.generate_content(
+                        model=model,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            system_instruction=system,
+                            max_output_tokens=2048,
+                            thinking_config=types.ThinkingConfig(
+                                thinking_level="minimal" if "lite" in model else "low"
+                            ),
+                            **config,
+                        ),
+                    )
                 usage = response.usage_metadata
                 return response, (usage.total_token_count or 0) if usage else 0
             except errors.APIError as exc:

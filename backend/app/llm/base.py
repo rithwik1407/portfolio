@@ -1,5 +1,7 @@
 """The only surface agents see. Swap providers by implementing LLM."""
 
+import asyncio
+import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -65,14 +67,22 @@ class DailyBudget:
 
 
 class MeteredLLM:
-    """Wraps a provider so every call passes through the budget."""
+    """Wraps a provider so every call passes through the budget and the deadline."""
 
-    def __init__(self, llm: LLM, budget: Budget) -> None:
+    def __init__(self, llm: LLM, budget: Budget, deadline_seconds: float | None = None) -> None:
         self._llm, self.budget = llm, budget
+        self._deadline = time.monotonic() + deadline_seconds if deadline_seconds else None
 
     async def _run(self, method: str, *args):
+        left = self._deadline - time.monotonic() if self._deadline else None
+        if left is not None and left < 0.5:
+            raise LLMError("out of time")
         self.budget.reserve()
-        result, tokens = await getattr(self._llm, method)(*args)
+        try:
+            async with asyncio.timeout(left):
+                result, tokens = await getattr(self._llm, method)(*args)
+        except TimeoutError as exc:
+            raise LLMError("out of time") from exc
         self.budget.spend(tokens)
         return result
 

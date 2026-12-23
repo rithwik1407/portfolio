@@ -1,6 +1,7 @@
 """Runs the graph for one question: conversation memory, limits, streaming events and the trace."""
 
 import asyncio
+import hashlib
 import logging
 import re
 import time
@@ -11,17 +12,27 @@ from datetime import timedelta
 from sqlalchemy import delete, select
 
 from app.agents.graph import Deps, build_graph
+from app.agents.routing import FOLLOW_UP, find_projects
 from app.agents.state import AGENT_LABELS, AgentState, RoutePlan, Turn
 from app.agents.tools import Toolbox
 from app.core.config import Settings
-from app.db.models import AgentRunRow, ChatMessageRow, ChatSessionRow, InterviewSessionRow, now
+from app.db.models import AgentRunRow, AnswerCacheRow, ChatMessageRow, ChatSessionRow, InterviewSessionRow, now
 from app.db.session import SessionFactory
 from app.knowledge.retriever import Retriever
 from app.llm.base import LLM, Budget, DailyBudget, MeteredLLM
+from app.portfolio.loader import content_hash
 from app.portfolio.schema import Portfolio
 
 log = logging.getLogger("bitfolio.assistant")
 HISTORY_TURNS = 8
+CACHED_FIELDS = ("answer", "sources", "agents", "mode", "partial", "interview", "followUps")
+# The suggestions shown on the site. They are answered ahead of time, so a visitor's first click is instant.
+COMMON_QUESTIONS = [
+    "Explain the architecture of Morning Pulse AI",
+    "Which project demonstrates his agentic AI skills?",
+    "Compare his backend and frontend experience",
+    "Summarise his technical achievements",
+]
 
 
 def follow_ups(plan: RoutePlan, pf: Portfolio) -> list[str]:
@@ -45,6 +56,19 @@ def follow_ups(plan: RoutePlan, pf: Portfolio) -> list[str]:
     )
 
 
+RECALLED = {
+    "agent": "supervisor",
+    "action": "recall",
+    "detail": "this question was answered and checked before",
+    "status": "ok",
+    "ms": 0,
+}
+
+
+def _pieces(text: str) -> list[str]:
+    return re.findall(r"\S+\s*|\s+", text)
+
+
 class Assistant:
     def __init__(
         self, settings: Settings, pf: Portfolio, retriever: Retriever, sessions: SessionFactory, llm: LLM | None
@@ -52,13 +76,61 @@ class Assistant:
         self.settings, self.pf, self.sessions, self.llm = settings, pf, sessions, llm
         self.toolbox = Toolbox(pf, retriever)
         self.graph = build_graph()
+        self.content_hash = content_hash(pf)
         self.daily = DailyBudget(settings.max_tokens_per_day, lambda: now().date())
 
-    def metered(self) -> MeteredLLM | None:
+    def metered(self, deadline: float | None = None) -> MeteredLLM | None:
         if not self.llm or self.daily.exhausted():
             return None
         s = self.settings
-        return MeteredLLM(self.llm, Budget(s.max_llm_calls_per_request, s.max_tokens_per_request, self.daily))
+        budget = Budget(s.max_llm_calls_per_request, s.max_tokens_per_request, self.daily)
+        return MeteredLLM(self.llm, budget, deadline or s.model_deadline_seconds)
+
+    # --- answers given before ------------------------------------------------------------------
+
+    def _cache_key(self, question: str) -> str | None:
+        """None for questions that lean on the conversation, such as "what was hard about it?"."""
+        if FOLLOW_UP.search(question) and not find_projects(question, self.pf):
+            return None
+        words = " ".join(re.findall(r"[\w+#]+", question.lower()))
+        return hashlib.sha256(f"{self.content_hash}|{words}".encode()).hexdigest() if words else None
+
+    def _recall(self, key: str | None) -> dict | None:
+        if not key:
+            return None
+        try:
+            with self.sessions() as db:
+                row = db.get(AnswerCacheRow, key)
+                return row.result if row else None
+        except Exception:
+            log.exception("answer cache unavailable")
+            return None
+
+    def _remember(self, key: str | None, result: dict) -> None:
+        if not key or result["mode"] != "model" or result["partial"]:
+            return
+        with self.sessions() as db:
+            db.merge(
+                AnswerCacheRow(key=key, content_hash=self.content_hash, result={k: result[k] for k in CACHED_FIELDS})
+            )
+            db.commit()
+
+    async def prepare_common_answers(self) -> int:
+        """Runs in the background after start-up. Skips questions that already have an answer."""
+        written = 0
+        for question in COMMON_QUESTIONS:
+            key = self._cache_key(question)
+            llm = self.metered(deadline=30)
+            if not llm or await asyncio.to_thread(self._recall, key):
+                continue
+            state: AgentState = {}
+            async for mode, data in self._run_graph(question, [], llm):
+                if mode == "values":
+                    state = data
+            result = self._result(state, "", "", 0)
+            await asyncio.to_thread(self._remember, key, result)
+            written += result["mode"] == "model"
+        return written
 
     # --- memory (synchronous database work, called through a thread) ---------------------------
 
@@ -78,7 +150,7 @@ class Assistant:
             ).all()
             return session.id, [Turn(role=r.role, content=r.content) for r in reversed(rows)]
 
-    def _save(self, session_id: str, question: str, result: dict, run: AgentRunRow) -> None:
+    def _save(self, session_id: str, question: str, result: dict, run: AgentRunRow | None) -> None:
         with self.sessions() as db:
             if session := db.get(ChatSessionRow, session_id):
                 session.updated_at = now()
@@ -86,7 +158,8 @@ class Assistant:
                 db.flush()
                 meta = {k: result[k] for k in ("sources", "mode", "followUps", "interview")}
                 db.add(ChatMessageRow(session_id=session_id, role="assistant", content=result["answer"], meta=meta))
-            db.add(run)
+            if run:
+                db.add(run)
             db.commit()
 
     def purge_old(self) -> None:
@@ -98,6 +171,7 @@ class Assistant:
                 (AgentRunRow, AgentRunRow.created_at),
             ):
                 db.execute(delete(table).where(column < limit))
+            db.execute(delete(AnswerCacheRow).where(AnswerCacheRow.content_hash != self.content_hash))
             db.commit()
 
     # --- one request ----------------------------------------------------------------------------
@@ -121,6 +195,19 @@ class Assistant:
             log.exception("conversation storage unavailable, answering without memory")
             session_id, history, memory = "", [], False
         yield "session", {"sessionId": session_id, "traceId": trace_id}
+
+        key = self._cache_key(question)
+        if known := await asyncio.to_thread(self._recall, key):
+            yield "step", self._public_step(RECALLED)
+            latency = round((time.perf_counter() - started) * 1000)
+            result = {**known, "sessionId": session_id, "traceId": trace_id, "latencyMs": latency}
+            for piece in _pieces(result["answer"]):
+                yield "token", {"text": piece}
+            log.info("assistant answered", extra={"trace_id": trace_id, "mode": "recalled", "latency_ms": latency})
+            if memory:
+                await self._store(self._save, session_id, question, result, None)
+            yield "final", result
+            return
 
         llm, state = self.metered(), {}
         try:
@@ -152,7 +239,7 @@ class Assistant:
 
         result = self._result(state, trace_id, session_id, round((time.perf_counter() - started) * 1000))
         # Text is released only after verification, then sent in pieces so it reads as it arrives.
-        for piece in re.findall(r"\S+\s*|\s+", result["answer"]):
+        for piece in _pieces(result["answer"]):
             yield "token", {"text": piece}
         budget = llm.budget if llm else None
         run = AgentRunRow(
@@ -180,11 +267,17 @@ class Assistant:
             },
         )
         if memory:
-            try:
-                await asyncio.to_thread(self._save, session_id, question, result, run)
-            except Exception:
-                log.exception("could not save the conversation")
+            await self._store(self._save, session_id, question, result, run)
+            await self._store(self._remember, key, result)
         yield "final", result
+
+    @staticmethod
+    async def _store(write, *args) -> None:
+        """A failed write is logged, never shown: the visitor already has the answer."""
+        try:
+            await asyncio.to_thread(write, *args)
+        except Exception:
+            log.exception("could not store the answer")
 
     @staticmethod
     def _public_step(step: dict) -> dict:

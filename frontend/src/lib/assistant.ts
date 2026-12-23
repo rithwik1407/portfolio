@@ -1,10 +1,9 @@
 import { z } from "zod";
+import { apiUrl } from "./api";
 
 // Zod probes for eval() when it starts, which the content security policy blocks and reports.
 z.config({ jitless: true });
 
-export const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
-export const assistantConfigured = apiUrl !== "";
 
 const source = z.object({ n: z.number(), title: z.string(), url: z.string(), source: z.string() });
 const step = z.object({ label: z.string(), agent: z.string(), action: z.string(), detail: z.string(), status: z.enum(["ok", "failed", "skipped"]), ms: z.number() });
@@ -38,6 +37,9 @@ export type ChatEvent = { type: "step"; step: Step } | { type: "token"; text: st
 /** An error whose message is written for the visitor. */
 export class AssistantError extends Error {}
 
+/** The connection failed or ended early. The same request can be sent again. */
+export class ConnectionLost extends AssistantError {}
+
 const UNREACHABLE = "The assistant can't be reached right now. The project pages have the same information.";
 
 async function request(path: string, init: RequestInit = {}): Promise<Response> {
@@ -46,7 +48,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
     response = await fetch(`${apiUrl}${path}`, { ...init, headers: init.body ? { "Content-Type": "application/json" } : undefined });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new AssistantError(UNREACHABLE);
+    throw new ConnectionLost(UNREACHABLE);
   }
   if (response.ok) return response;
   if (response.status === 429) {
@@ -55,7 +57,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   }
   if (response.status === 404) throw new AssistantError("That session has expired. Start a new one.");
   if (response.status === 422) throw new AssistantError("That message can't be sent. Keep it under 600 characters.");
-  throw new AssistantError(UNREACHABLE);
+  throw new ConnectionLost(UNREACHABLE); // 502 to 504 while the server starts
 }
 
 /** Splits a server-sent event stream into named events. Chunks may end anywhere, even inside a character. */
@@ -65,7 +67,10 @@ export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenera
   let buffer = "";
   try {
     while (true) {
-      const { done, value } = await reader.read();
+      const { done, value } = await reader.read().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") throw error;
+        throw new ConnectionLost(UNREACHABLE);
+      });
       buffer += decoder.decode(value, { stream: !done });
       const blocks = buffer.split("\n\n");
       buffer = blocks.pop() ?? "";
@@ -81,8 +86,11 @@ export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenera
   }
 }
 
-export async function* ask(message: string, sessionId: string | null, signal: AbortSignal): AsyncGenerator<ChatEvent> {
-  const response = await request("/api/ai/chat", { method: "POST", signal, body: JSON.stringify({ message, ...(sessionId && { sessionId }) }) });
+export async function* ask(
+  { requestId, text, session }: { requestId: string; text: string; session: string | null },
+  signal: AbortSignal,
+): AsyncGenerator<ChatEvent> {
+  const response = await request("/api/ai/chat", { method: "POST", signal, body: JSON.stringify({ message: text, requestId, ...(session && { sessionId: session }) }) });
   if (!response.body) throw new AssistantError(UNREACHABLE);
   let finished = false;
   for await (const { name, data } of readEvents(response.body)) {
@@ -93,7 +101,7 @@ export async function* ask(message: string, sessionId: string | null, signal: Ab
       yield { type: "final", result: final.parse(data) };
     } else if (name === "error") throw new AssistantError(z.object({ message: z.string() }).parse(data).message);
   }
-  if (!finished) throw new AssistantError("The answer was cut off. Ask again.");
+  if (!finished) throw new ConnectionLost("The answer was cut off. Ask again.");
 }
 
 export const loadSession = async (id: string) => sessionSchema.parse(await (await request(`/api/ai/sessions/${id}`)).json());

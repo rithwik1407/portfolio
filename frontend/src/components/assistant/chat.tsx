@@ -28,7 +28,7 @@ export function Chat({ autoFocus = false }: { autoFocus?: boolean }) {
 
   function submit(text: string) {
     if (busy || !text.trim()) return;
-    void send(text);
+    send(text);
     setDraft("");
     requestAnimationFrame(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; });
   }
@@ -104,7 +104,7 @@ function Reply({ message: m, pending, slow }: { message: Message; pending: boole
           <details>
             <summary className="cursor-pointer">How this answer was made</summary>
             <ol className="mt-2 space-y-1 border-l border-line pl-4 font-mono text-[0.78rem]">
-              {m.steps.map((s, i) => <li key={i}>{s.label}: {s.action}{s.detail && `, ${s.detail}`}{s.status === "failed" && " (failed)"}</li>)}
+              {m.steps.map((s, i) => <li key={i}>{s.label}: {s.action}{s.detail && `, ${s.detail}`}{s.ms >= 100 && ` (${(s.ms / 1000).toFixed(1)} s)`}{s.status === "failed" && " (failed)"}</li>)}
             </ol>
             <p className="mt-2">{m.result.mode === "model" ? "Written by a language model, then checked against the sources." : "Quoted directly from verified portfolio text."} {(m.result.latencyMs / 1000).toFixed(1)} seconds.</p>
           </details>
@@ -118,8 +118,8 @@ function Progress({ steps, slow }: { steps: Step[]; slow: boolean }) {
   const last = steps.at(-1);
   return (
     <div className="flex items-center gap-3 text-muted">
-      <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-violet" />
-      <p>{last ? `${last.label}: ${last.action}` : slow ? "Waking the assistant. The first question can take up to a minute." : "Sending your question"}</p>
+      <span aria-hidden className="size-2.5 shrink-0 animate-pulse rounded-full bg-violet" />
+      <p>{last ? `${last.label}: ${last.action}` : slow ? "The assistant was asleep and is starting, which can take a minute. You can keep browsing: the answer will be here when you come back." : "Sending your question"}</p>
     </div>
   );
 }

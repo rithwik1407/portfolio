@@ -1,5 +1,4 @@
 import json
-import logging
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -12,22 +11,23 @@ from app.db.models import ChatSessionRow, InterviewSessionRow, now
 from app.interview.service import choose_questions, judge
 from app.portfolio.schema import InterviewQuestion, InterviewTopic
 
-log = logging.getLogger("bitfolio.api")
 router = APIRouter(prefix="/api/ai", tags=["assistant"])
 
 
 @router.post("/chat", dependencies=[Depends(limit_ai)])
 async def chat(body: s.ChatRequest, request: Request) -> StreamingResponse:
-    """Server-sent events: session, step (repeated), token (repeated), final. `error` if all else fails."""
+    """Server-sent events: session, step (repeated), token (repeated), final. `error` if all else fails.
+
+    Asking again with the same requestId replays the answer instead of producing a second one.
+    """
+    state = request.app.state
+    job = state.jobs.attach(
+        body.request_id or str(uuid.uuid4()), lambda: state.assistant.ask(body.message, body.session_id)
+    )
 
     async def events():
-        try:
-            async for name, data in request.app.state.assistant.ask(body.message, body.session_id):
-                yield f"event: {name}\ndata: {json.dumps(data)}\n\n"
-        except Exception:
-            log.exception("chat stream failed")
-            message = "The assistant is unavailable right now. The project pages have the same information."
-            yield f"event: error\ndata: {json.dumps({'message': message})}\n\n"
+        async for name, data in job.follow():
+            yield f"event: {name}\ndata: {json.dumps(data)}\n\n"
 
     return StreamingResponse(
         events(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"}

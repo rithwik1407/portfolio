@@ -2,6 +2,7 @@
 
 import logging
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol
 
 from sqlalchemy import select, text
@@ -13,6 +14,8 @@ from app.knowledge.lexical import LexicalIndex
 
 log = logging.getLogger("bitfolio.retrieval")
 RRF_K = 60
+EMBED_SECONDS = 2.5  # keyword results are ready at once, so a slow embedding is not worth waiting for
+_embedding_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="embed")
 MAX_VECTOR_DISTANCE = 0.55  # cosine distance; further away than this is treated as unrelated
 
 
@@ -49,7 +52,7 @@ class Retriever:
                     return []
                 if not db.scalar(select(KnowledgeChunkRow.id).where(KnowledgeChunkRow.embedding.is_not(None)).limit(1)):
                     return []
-                vector = str(self._embedder.embed(query, is_query=True))
+                vector = str(_embedding_pool.submit(self._embedder.embed, query, is_query=True).result(EMBED_SECONDS))
                 rows = db.execute(
                     text(
                         "SELECT id FROM knowledge_chunks WHERE embedding IS NOT NULL AND embedding_model = :m "

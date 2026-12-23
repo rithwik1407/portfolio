@@ -27,10 +27,14 @@ class Settings(BaseSettings):
     trusted_proxy_count: int = 0
 
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-3.8-flash"
-    gemini_fallback_models: str = "gemini-3.5-flash-lite"
+    # The low-latency model answers first. The stronger one is the fallback.
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_fallback_models: str = "gemini-3.6-flash"
     gemini_timeout_seconds: float = 15.0
-    gemini_thinking_level: str = "low"
+    # Local limits, shorter than the HTTP timeout: one call, then everything a visitor waits for.
+    gemini_call_seconds: float = 6.0
+    model_deadline_seconds: float = 9.0
+    warm_cache_on_start: bool = True
     embedding_model: str = "gemini-embedding-2"
 
     chat_rate_limit_per_minute: int = 12

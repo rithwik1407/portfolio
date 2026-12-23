@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildMessage, validate } from "@/components/contact/contact";
 import { shouldRender3D, type Environment } from "@/components/hero/capability";
-import { ask, AssistantError, readEvents, type ChatEvent } from "@/lib/assistant";
+import { ask, AssistantError, ConnectionLost, readEvents, type ChatEvent } from "@/lib/assistant";
 
 const able: Environment = { reducedMotion: false, saveData: false, memory: 8, cores: 8, webgl: true, override: null };
 
@@ -47,6 +47,7 @@ const collect = async (stream: AsyncGenerator<ChatEvent>) => {
   return out;
 };
 const signal = new AbortController().signal;
+const request = { requestId: "r", text: "q", session: null };
 
 describe("assistant client", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -59,13 +60,17 @@ describe("assistant client", () => {
 
   it("reports a stream that ends early", async () => {
     vi.stubGlobal("fetch", async () => new Response(encode('event: token\ndata: {"text":"Hi"}\n\n', 9)));
-    await expect(collect(ask("q", null, signal))).rejects.toThrow("cut off");
+    await expect(collect(ask(request, signal))).rejects.toThrow("cut off");
   });
 
   it("turns failures into messages for the visitor", async () => {
     vi.stubGlobal("fetch", async () => new Response("", { status: 429, headers: { "Retry-After": "20" } }));
-    await expect(collect(ask("q", null, signal))).rejects.toThrow("20 seconds");
+    await expect(collect(ask(request, signal))).rejects.toThrow("20 seconds");
     vi.stubGlobal("fetch", async () => { throw new TypeError("network"); });
-    await expect(collect(ask("q", null, signal))).rejects.toBeInstanceOf(AssistantError);
+    await expect(collect(ask(request, signal))).rejects.toBeInstanceOf(ConnectionLost);
+    vi.stubGlobal("fetch", async () => new Response("", { status: 422 }));
+    const refused = await collect(ask(request, signal)).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(AssistantError);
+    expect(refused, "a refused question must not be retried").not.toBeInstanceOf(ConnectionLost);
   });
 });

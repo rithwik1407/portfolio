@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.agents.jobs import Jobs
 from app.agents.service import Assistant
 from app.api import ai, portfolio
 from app.core.config import Settings, get_settings
@@ -61,17 +62,23 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None, embedde
         async def run_background() -> None:
             try:
                 await asyncio.to_thread(background)
+                if settings.warm_cache_on_start:
+                    log.info(
+                        "common answers ready", extra={"written": await app.state.assistant.prepare_common_answers()}
+                    )
             except Exception:
                 log.exception("background preparation failed; keyword search still works")
 
         await asyncio.to_thread(prepare)
         app.state.portfolio, app.state.engine, app.state.sessions = pf, engine, sessions
         app.state.settings, app.state.limiter = settings, RateLimiter()
+        app.state.jobs = Jobs()
         app.state.assistant = Assistant(settings, pf, Retriever(chunks, sessions, vectors), sessions, model)
         task = asyncio.create_task(run_background())
         log.info("ready", extra={"model": settings.gemini_model if model else "none (verified text only)"})
         yield
         task.cancel()
+        await app.state.jobs.close()
         engine.dispose()
 
     app = FastAPI(

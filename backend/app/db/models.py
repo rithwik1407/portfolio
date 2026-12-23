@@ -115,6 +115,16 @@ class InterviewSessionRow(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
 
 
+class AnswerCacheRow(Base):
+    """Checked answers to standalone questions. Keyed by a hash, so the visitor's wording isn't stored."""
+
+    __tablename__ = "answer_cache"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class AgentRunRow(Base):
     """One execution trace per assistant request, for debugging and latency reviews."""
 

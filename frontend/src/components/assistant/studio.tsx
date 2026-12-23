@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ArchitectureExplorer } from "@/components/projects/architecture-explorer";
-import { assistantConfigured } from "@/lib/assistant";
+import { assistantConfigured } from "@/lib/api";
 import type { Architecture } from "@/lib/schema";
 import { Chat } from "./chat";
 import { Interview } from "./interview";

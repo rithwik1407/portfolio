@@ -66,6 +66,7 @@ async def supervisor(state: AgentState, runtime: Runtime[Deps]) -> dict:
     t0, d = time.perf_counter(), runtime.context
     question, history = state["question"], state.get("history", [])
     plan, sure = route_by_rules(question, history, d.portfolio, d.toolbox.retriever)
+    plan.confident = sure
     how = "rules"
     if not sure and d.llm:
         try:
@@ -80,6 +81,7 @@ async def supervisor(state: AgentState, runtime: Runtime[Deps]) -> dict:
             known = [s for s in chosen.projects if d.portfolio.project(s)]
             plan = chosen.model_copy(
                 update={
+                    "confident": False,
                     "agents": list(dict.fromkeys(chosen.agents))[:3],
                     "projects": known or resolve_projects(question, history, d.portfolio),
                 }
@@ -105,7 +107,7 @@ def dispatch(state: AgentState) -> list[str]:
 
 async def _choose_calls(s: Specialist, state: AgentState, d: Deps) -> tuple[list[ToolCall], AgentName | None]:
     question, projects = state["question"], state["plan"].projects
-    if d.llm:
+    if d.llm and not state["plan"].confident:
         try:
             hint = f"\nProjects in question: {', '.join(projects)}" if projects else ""
             calls = await d.llm.tool_calls(

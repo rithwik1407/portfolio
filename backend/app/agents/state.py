@@ -51,6 +51,8 @@ class RoutePlan(BaseModel):
     agents: list[AgentName] = Field(default_factory=list)
     projects: list[str] = Field(default_factory=list, description="Project slugs the question is about")
     reason: str = ""
+    # Set by the supervisor, not the model: the rules matched, so tools need no model call to choose them.
+    confident: bool = Field(default=False, exclude=True)
 
 
 class Handoff(BaseModel):

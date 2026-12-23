@@ -18,6 +18,8 @@ Updated 22 December 2026.
 - Dates and certificates for the achievements
 
 ## Decisions
+- Speed (23 December 2026): clear questions use one Gemini call on the low-latency model, with a 9 second limit. Checked answers are kept in `answer_cache`, and the four suggested questions are prepared at start-up.
+- An answer continues on the server when the visitor leaves (`app/agents/jobs.py`). The browser asks again with the same `requestId` and replays it.
 - `content/` feeds both the site and the assistant, so they can't disagree.
 - Rules route clear questions. Gemini is asked only when the rules are unsure.
 - Answers are fact-checked before any text is sent, so steps stream live and the text follows.
@@ -29,6 +31,9 @@ Updated 22 December 2026.
 - The published résumé PDF is the owner's file with the phone number removed, because the repository and site are public.
 - Named Bitfolio since 22 December 2026 (previously DevVerse). The GitHub repository is still called `portfolio`.
 - The placement at Bristol Myers Squibb is shown as a placement, not as a job that has started. "Open to opportunities" was removed.
+
+## Waiting for the owner
+- UI redesign from three reference images, with a 3D portrait. The images and the photograph have not been received yet.
 
 ## Known limits
 - Rate limits and the daily token count are in memory: one API instance only.

@@ -2,6 +2,7 @@ import asyncio
 
 import pytest
 
+from app.agents.service import COMMON_QUESTIONS
 from app.agents.state import RoutePlan
 from app.agents.tools import Toolbox, ToolError
 from app.db.models import AgentRunRow
@@ -121,11 +122,59 @@ async def test_model_routes_only_unclear_questions(make_assistant):
 
 async def test_model_can_hand_off(make_assistant):
     llm = FakeLLM(
+        structured=[RoutePlan(intent="resume", agents=["resume"])],
         tool_calls=[[call("hand_off", agent="achievement")], [call("get_achievements")]],
         texts=["He won Krithothon 4.0 [1]."],
     )
-    final, steps, _ = await collect(make_assistant(llm), "Give me a summary of his resume")
+    final, steps, _ = await collect(make_assistant(llm), "Is he any good under pressure?")
     assert used(steps) == {"resume", "achievement"} and "Krithothon" in final["answer"]
+
+
+async def test_clear_question_costs_one_model_call(make_assistant):
+    llm = FakeLLM(texts=["SquadSync alerts the selected players [1]."])
+    final, _, _ = await collect(make_assistant(llm), "Explain SquadSync")
+    assert final["mode"] == "model" and [m for m, _ in llm.prompts] == ["text"]
+
+
+# --- speed ----------------------------------------------------------------------------------------
+
+
+async def test_second_time_needs_no_model_and_keeps_memory(make_assistant):
+    llm = FakeLLM(texts=["SquadSync alerts the selected players [1]."])
+    assistant = make_assistant(llm)
+    first, _, _ = await collect(assistant, "Explain SquadSync")
+    second, steps, _ = await collect(assistant, "  explain squadsync?? ")
+    assert len(llm.prompts) == 1 and steps[0]["action"] == "recall"
+    assert second["answer"] == first["answer"] and second["sources"] == first["sources"]
+    assert second["sessionId"] != first["sessionId"]
+    third, _, _ = await collect(assistant, "What was hard about it?", second["sessionId"])
+    assert "SquadSync" in third["answer"]
+
+
+async def test_only_standalone_model_answers_are_remembered(make_assistant):
+    assistant = make_assistant()
+    assert assistant._cache_key("What was hard about it?") is None
+    assert assistant._cache_key("How does it work in NeuroFS?")
+    await collect(assistant, "Explain SquadSync")  # quoted text, because there is no model
+    assert assistant._recall(assistant._cache_key("Explain SquadSync")) is None
+
+
+async def test_common_questions_are_prepared_once(make_assistant):
+    llm = FakeLLM(texts=["The portfolio covers this [1]."] * 4)
+    assistant = make_assistant(llm)
+    assert await assistant.prepare_common_answers() == 4
+    assert await assistant.prepare_common_answers() == 0
+    _, steps, _ = await collect(assistant, COMMON_QUESTIONS[0])
+    assert steps[0]["action"] == "recall"
+
+
+async def test_slow_model_is_cut_off(make_assistant):
+    class Slow(FakeLLM):
+        async def text(self, *_):
+            await asyncio.sleep(5)
+
+    final, _, _ = await collect(make_assistant(Slow(), model_deadline_seconds=0.7), "Explain NeuroFS")
+    assert final["mode"] == "verified-text" and final["latencyMs"] < 2000
 
 
 # --- failures -----------------------------------------------------------------------------------
@@ -154,7 +203,7 @@ async def test_one_failing_agent_does_not_stop_the_other(make_assistant, monkeyp
 
 async def test_timeout_recovers_with_verified_text(make_assistant):
     class Slow(FakeLLM):
-        async def tool_calls(self, *_):
+        async def text(self, *_):
             await asyncio.sleep(5)
 
     final, _, _ = await collect(make_assistant(Slow(), request_timeout_seconds=0.2), "Explain NeuroFS")
@@ -163,8 +212,8 @@ async def test_timeout_recovers_with_verified_text(make_assistant):
 
 async def test_call_limit_is_enforced(make_assistant):
     llm = FakeLLM(tool_calls=[[call("get_project", slug="squadsync", facets=["overview"])]], texts=["never used"])
-    final, _, _ = await collect(make_assistant(llm, max_llm_calls_per_request=1), "Explain SquadSync")
-    assert len(llm.prompts) == 1 and final["mode"] == "verified-text"
+    final, _, _ = await collect(make_assistant(llm, max_llm_calls_per_request=0), "Explain SquadSync")
+    assert llm.prompts == [] and final["mode"] == "verified-text"
 
 
 async def test_daily_token_limit_switches_the_model_off(make_assistant):
@@ -172,7 +221,7 @@ async def test_daily_token_limit_switches_the_model_off(make_assistant):
         tool_calls=[[call("get_project", slug="squadsync", facets=["overview"])]],
         texts=["SquadSync alerts the selected players [1]."],
     )
-    assistant = make_assistant(llm, max_tokens_per_day=150)
+    assistant = make_assistant(llm, max_tokens_per_day=50)
     await collect(assistant, "Explain SquadSync")
     before = len(llm.prompts)
     final, _, _ = await collect(assistant, "Explain NeuroFS")

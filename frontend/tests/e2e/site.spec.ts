@@ -249,10 +249,53 @@ test("a chat question continues in the interview simulator", async ({ page }) =>
   await expect(page.getByText(/You covered \d+ of \d+ key points/)).toBeVisible();
 });
 
+test("an answer survives leaving the page and coming back", async ({ page }) => {
+  const ids: string[] = [];
+  await page.route("**/api/ai/chat", async (route) => {
+    ids.push((route.request().postDataJSON() as { requestId: string }).requestId);
+    await new Promise((resolve) => setTimeout(resolve, 1500)); // a slow server
+    await route.continue().catch(() => {});
+  });
+  await page.goto("/ai-studio");
+  await page.getByLabel("Your question").fill("Explain SquadSync");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+  // Move to another page inside the site, then back.
+  await page.locator("footer").getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/about/);
+  await page.goBack();
+  await expect(page.getByText("How this answer was made")).toBeVisible();
+  await expect(page.getByText("Stopped.")).toHaveCount(0);
+  // Reload in the middle of a question: the same request is picked up again.
+  await page.getByLabel("Your question").fill("What was hard about it?");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect(page.getByText("Engineering challenges in SquadSync", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("What was hard about it?")).toHaveCount(1);
+  expect(ids.at(-1)).toBe(ids.at(-2));
+});
+
+test("a dropped connection is retried by itself", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/ai/chat", (route) => (++calls === 1 ? route.abort() : route.continue()));
+  await page.goto("/ai-studio");
+  await page.getByLabel("Your question").fill("Explain NeuroFS");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("How this answer was made")).toBeVisible();
+  expect(calls).toBe(2);
+});
+
+test("opening any page wakes the assistant", async ({ page }) => {
+  const wake = page.waitForRequest("**/health");
+  await page.goto("/about");
+  await wake;
+});
+
 test("a broken connection is explained", async ({ page }) => {
   await page.route("**/api/ai/chat", (r) => r.abort());
   await page.goto("/ai-studio");
   await page.getByLabel("Your question").fill("Explain SquadSync");
   await page.keyboard.press("Enter");
-  await expect(page.getByText("The assistant can't be reached right now.", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("The assistant can't be reached right now.", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
 });

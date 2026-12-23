@@ -20,6 +20,7 @@ class Request(Api):
 class ChatRequest(Request):
     message: Annotated[Text, StringConstraints(max_length=600)]
     session_id: SessionId | None = None
+    request_id: SessionId | None = None
 
 
 class ChatMessage(Api):

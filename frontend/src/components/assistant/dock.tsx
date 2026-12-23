@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { assistantConfigured } from "@/lib/assistant";
+import { assistantConfigured, wakeAssistant } from "@/lib/api";
 
 const Chat = dynamic(() => import("./chat").then((mod) => mod.Chat), { ssr: false });
 
@@ -14,6 +14,13 @@ export function AssistantDock() {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const open = openOn === path; // following a source link closes the panel
+
+  // Wake the server while the visitor reads, so it is ready by the first question.
+  useEffect(() => {
+    if (document.readyState === "complete") return wakeAssistant();
+    addEventListener("load", wakeAssistant, { once: true });
+    return () => removeEventListener("load", wakeAssistant);
+  }, []);
 
   useEffect(() => {
     const el = dialog.current;
@@ -28,7 +35,7 @@ export function AssistantDock() {
       <button
         type="button"
         aria-haspopup="dialog"
-        onClick={() => { setLoaded(true); setOpenOn(path); }}
+        onClick={() => { wakeAssistant(); setLoaded(true); setOpenOn(path); }}
         className="fixed right-4 bottom-4 z-40 flex items-center gap-2.5 rounded-full bg-action py-3 pr-5 pl-4 text-base font-medium text-white shadow-[0_12px_40px_-10px_var(--glow)] md:right-7 md:bottom-7"
       >
         <svg viewBox="0 0 32 32" className="size-6" aria-hidden fill="none"><circle cx="16" cy="16" r="6" fill="#fff" /><ellipse cx="16" cy="16" rx="13" ry="5" stroke="#a5f3fc" strokeWidth="2" transform="rotate(-28 16 16)" /></svg>

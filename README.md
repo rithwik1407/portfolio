@@ -69,6 +69,8 @@ question → Supervisor → specialists in parallel → coordinator → answer �
 - **Retrieval:** keyword search always works. With PostgreSQL and a key, pgvector results are merged in.
 - **Fact check:** links, numbers, names, technologies and career claims must appear in the retrieved passages. An answer that fails twice is replaced with the passages.
 - **Limits:** agents, tool calls, model calls, tokens and time are capped per request, tokens are capped per day, and visitors are rate-limited.
+- **Speed:** clear questions need one model call. Checked answers to standalone questions are stored and reused until the content changes.
+- **Interruptions:** an answer continues on the server when the visitor leaves, and is replayed when they return.
 - **Trace:** every answer lists its steps, and `agent_runs` stores them with latency and token use.
 
 More: [deployment guide](docs/DEPLOYMENT.md), [test report](docs/TEST_REPORT.md), [project status](PROJECT_STATUS.md).

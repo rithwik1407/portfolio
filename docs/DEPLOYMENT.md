@@ -63,6 +63,12 @@ slash at the end. Save and let it redeploy. Until this is done the site opens bu
 
 After this, every push to `main` deploys both parts again.
 
+## 7. Keep it awake (recommended)
+
+Opening the site already wakes the API. To avoid the wait entirely, let a free monitor such as UptimeRobot open
+`<your Render address>/health` every 5 minutes. One service running all month uses at most 744 of the 750 free hours,
+so do this only if it is the only free web service in its workspace.
+
 ## Operations
 
 | Topic | Detail |
